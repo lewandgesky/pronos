@@ -1,0 +1,62 @@
+import { expect, test } from '@playwright/test';
+
+/** M1 criteria: hubs read from `sections`, free tips readable, VIP opens the paywall, i18n. */
+
+test('the Free hub shows the 8 Free cards in order', async ({ page }) => {
+  await page.goto('/');
+  const cards = page.locator('.section-card');
+  await expect(cards).toHaveCount(8);
+  await expect(cards.first()).toHaveText(/Pronos favoris/);
+  await expect(cards.last()).toHaveText(/Confidentialité/);
+  await expect(page.getByRole('link', { name: 'Gratuit' })).toHaveAttribute('aria-current', 'page');
+});
+
+test('the VIP hub shows the 8 active VIP cards, not the inactive 9th', async ({ page }) => {
+  await page.goto('/vip');
+  await expect(page.locator('.section-card')).toHaveCount(8);
+  await expect(page.getByText('VIP (à confirmer)')).toHaveCount(0);
+});
+
+test('a free section lists tips with kickoff time, odds and a textual result', async ({ page }) => {
+  await page.goto('/s/favorite-combo-tips');
+  await expect(page.getByRole('heading', { name: 'Combinés favoris' })).toBeVisible();
+  await expect(page.getByText('Alpha Town – Beta Rovers')).toBeVisible();
+  await expect(page.getByText('Cote totale')).toBeVisible();
+  await expect(page.getByText('En attente')).toBeVisible();
+});
+
+test('a VIP card opens the paywall with a fake client-side preview', async ({ page }) => {
+  await page.goto('/vip');
+  await page.locator('.section-card').first().click();
+  await expect(page).toHaveURL(/\/s\/special-vip$/);
+  await expect(page.getByRole('heading', { name: 'Section VIP' })).toBeVisible();
+  await expect(page.locator('.paywall__preview .tip')).toHaveCount(3);
+  await page.getByRole('link', { name: 'Voir les offres' }).click();
+  await expect(page).toHaveURL(/\/package$/);
+  await expect(page.getByText('2 000 FCFA')).toBeVisible();
+  await expect(page.getByText('600 FCFA')).toBeVisible();
+});
+
+test('the language can be switched to English and back', async ({ page }) => {
+  await page.goto('/settings');
+  await page.getByRole('button', { name: 'English' }).click();
+  await expect(page.getByRole('heading', { name: 'Settings' })).toBeVisible();
+  await page.goto('/');
+  await expect(page.locator('.section-card').first()).toHaveText(/Favorite Tips/);
+  await page.goto('/settings');
+  await page.getByRole('button', { name: 'Français' }).click();
+  await expect(page.getByRole('heading', { name: 'Réglages' })).toBeVisible();
+});
+
+test('the static privacy page shows the pending notice, no invented legal text', async ({
+  page,
+}) => {
+  await page.goto('/s/privacy-policy');
+  await expect(
+    page.getByText('Ce texte est en cours de rédaction.', { exact: false }),
+  ).toBeVisible();
+});
+
+test('an unknown section is a 404', async ({ request }) => {
+  expect((await request.get('/s/does-not-exist')).status()).toBe(404);
+});

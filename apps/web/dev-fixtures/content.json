@@ -1,0 +1,72 @@
+{
+  "$comment": "Local dev content (no Docker). Mirrors supabase/migrations/20261119001000_seed_sections.sql (checked by dev-fixture.test.ts) and supabase/seed.sql. Read at runtime, never bundled (T-05).",
+  "sections": [
+    { "slug": "favorite-tips", "tier": "free", "kind": "tips", "title": { "fr": "Pronos favoris", "en": "Favorite Tips" }, "icon": "crown-star", "sortOrder": 10, "minTotalOdds": null, "active": true },
+    { "slug": "football-tips", "tier": "free", "kind": "tips", "title": { "fr": "Pronos foot", "en": "Football Tips" }, "icon": "football", "sortOrder": 20, "minTotalOdds": null, "active": true },
+    { "slug": "favorite-combo-tips", "tier": "free", "kind": "tips", "title": { "fr": "Combinés favoris", "en": "Favorite Combo Tips" }, "icon": "combo-balls", "sortOrder": 30, "minTotalOdds": null, "active": true },
+    { "slug": "odds-20-tips", "tier": "free", "kind": "tips", "title": { "fr": "Cotes +20", "en": "+20 Odds Tips" }, "icon": "trend-up", "sortOrder": 40, "minTotalOdds": 20, "active": true },
+    { "slug": "basketball-tips", "tier": "free", "kind": "tips", "title": { "fr": "Pronos basket", "en": "Basketball Tips" }, "icon": "hoop", "sortOrder": 50, "minTotalOdds": null, "active": true },
+    { "slug": "over-under-tips", "tier": "free", "kind": "tips", "title": { "fr": "Over/Under", "en": "Over/Under Tips" }, "icon": "bolt", "sortOrder": 60, "minTotalOdds": null, "active": true },
+    { "slug": "single-match", "tier": "free", "kind": "tips", "title": { "fr": "Match unique", "en": "Single Match" }, "icon": "target", "sortOrder": 70, "minTotalOdds": null, "active": true },
+    { "slug": "privacy-policy", "tier": "free", "kind": "page", "title": { "fr": "Confidentialité", "en": "Privacy Policy" }, "icon": "shield-info", "sortOrder": 80, "minTotalOdds": null, "active": true },
+    { "slug": "special-vip", "tier": "vip", "kind": "tips", "title": { "fr": "Spécial VIP", "en": "Special VIP" }, "icon": "crown", "sortOrder": 10, "minTotalOdds": null, "active": true },
+    { "slug": "odds-50-vip", "tier": "vip", "kind": "tips", "title": { "fr": "Cotes +50 VIP", "en": "+50 Odds VIP" }, "icon": "badge-50", "sortOrder": 20, "minTotalOdds": 50, "active": true },
+    { "slug": "odds-10-vip", "tier": "vip", "kind": "tips", "title": { "fr": "Cotes +10 VIP", "en": "+10 Odds VIP" }, "icon": "badge-10", "sortOrder": 30, "minTotalOdds": 10, "active": true },
+    { "slug": "correct-score-vip", "tier": "vip", "kind": "tips", "title": { "fr": "Score exact VIP", "en": "Correct Score VIP" }, "icon": "scoreboard", "sortOrder": 40, "minTotalOdds": null, "active": true },
+    { "slug": "htft-vip", "tier": "vip", "kind": "tips", "title": { "fr": "Mi-temps/Fin VIP", "en": "HT/FT VIP" }, "icon": "alarm", "sortOrder": 50, "minTotalOdds": null, "active": true },
+    { "slug": "handicap-vip", "tier": "vip", "kind": "tips", "title": { "fr": "Handicap VIP", "en": "Handicap VIP" }, "icon": "gamepad", "sortOrder": 60, "minTotalOdds": null, "active": true },
+    { "slug": "basketball-vip", "tier": "vip", "kind": "tips", "title": { "fr": "Basket VIP", "en": "Basketball VIP" }, "icon": "hoop", "sortOrder": 70, "minTotalOdds": null, "active": true },
+    { "slug": "over-under-vip", "tier": "vip", "kind": "tips", "title": { "fr": "Over/Under VIP", "en": "Over/Under VIP" }, "icon": "bolt", "sortOrder": 80, "minTotalOdds": null, "active": true },
+    { "slug": "vip-extra-1", "tier": "vip", "kind": "tips", "title": { "fr": "VIP (à confirmer)", "en": "VIP (to be confirmed)" }, "icon": "star", "sortOrder": 90, "minTotalOdds": null, "active": false }
+  ],
+  "plans": [
+    { "code": "weekly", "priceXaf": 600, "durationDays": 7 },
+    { "code": "monthly", "priceXaf": 2000, "durationDays": 30 }
+  ],
+  "tips": [
+    {
+      "id": "00000000-0000-4000-8000-00000000f001", "sectionSlug": "favorite-tips", "publishedHoursAgo": 2, "confidence": 4,
+      "analysis": "Demo: home side unbeaten in five.", "result": "pending",
+      "legs": [
+        { "position": 1, "sport": "football", "competition": "Demo League", "home": "Demo United", "away": "Sample City", "kickoffInHours": 24, "market": "1x2", "pick": "Home win", "odds": 1.65, "result": "pending", "finalScore": null }
+      ]
+    },
+    {
+      "id": "00000000-0000-4000-8000-00000000f002", "sectionSlug": "football-tips", "publishedHoursAgo": 3, "confidence": 3,
+      "analysis": "Demo: both teams score often.", "result": "pending",
+      "legs": [
+        { "position": 1, "sport": "football", "competition": "Demo Cup", "home": "Example FC", "away": "Placeholder", "kickoffInHours": 26, "market": "btts", "pick": "Yes", "odds": 1.8, "result": "pending", "finalScore": null }
+      ]
+    },
+    {
+      "id": "00000000-0000-4000-8000-00000000f003", "sectionSlug": "favorite-combo-tips", "publishedHoursAgo": 1, "confidence": 3,
+      "analysis": "Demo accumulator.", "result": "pending",
+      "legs": [
+        { "position": 1, "sport": "football", "competition": "Demo League", "home": "Alpha Town", "away": "Beta Rovers", "kickoffInHours": 20, "market": "double_chance", "pick": "1X", "odds": 1.3, "result": "pending", "finalScore": null },
+        { "position": 2, "sport": "football", "competition": "Demo League", "home": "Gamma FC", "away": "Delta Athletic", "kickoffInHours": 22, "market": "over_under", "pick": "Over 2.5", "odds": 1.75, "result": "pending", "finalScore": null }
+      ]
+    },
+    {
+      "id": "00000000-0000-4000-8000-00000000f004", "sectionSlug": "basketball-tips", "publishedHoursAgo": 4, "confidence": 2,
+      "analysis": null, "result": "pending",
+      "legs": [
+        { "position": 1, "sport": "basketball", "competition": "Demo Hoops", "home": "Demo Eagles", "away": "Sample Lions", "kickoffInHours": 28, "market": "handicap", "pick": "Eagles -4.5", "odds": 1.9, "result": "pending", "finalScore": null }
+      ]
+    },
+    {
+      "id": "00000000-0000-4000-8000-00000000c0de", "sectionSlug": "special-vip", "publishedHoursAgo": 0, "confidence": 3,
+      "analysis": "CANARY_VIP_7f3a fake VIP analysis for leak detection", "result": "pending",
+      "legs": [
+        { "position": 1, "sport": "football", "competition": "Canary League", "home": "Canary Home", "away": "Canary Away", "kickoffInHours": 24, "market": "1x2", "pick": "CANARY_VIP_7f3a", "odds": 1.85, "result": "pending", "finalScore": null }
+      ]
+    },
+    {
+      "id": "00000000-0000-4000-8000-00000000c0df", "sectionSlug": "odds-50-vip", "publishedHoursAgo": 0, "confidence": 2,
+      "analysis": "CANARY_VIP_7f3a fake VIP accumulator", "result": "pending",
+      "legs": [
+        { "position": 1, "sport": "football", "competition": "Canary League", "home": "Canary One", "away": "Canary Two", "kickoffInHours": 24, "market": "correct_score", "pick": "CANARY_VIP_7f3a 2-1", "odds": 9, "result": "pending", "finalScore": null },
+        { "position": 2, "sport": "football", "competition": "Canary League", "home": "Canary Three", "away": "Canary Four", "kickoffInHours": 26, "market": "correct_score", "pick": "CANARY_VIP_7f3a 1-0", "odds": 6.5, "result": "pending", "finalScore": null }
+      ]
+    }
+  ]
+}

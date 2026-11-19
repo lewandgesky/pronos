@@ -1,0 +1,66 @@
+import { createClient } from '@supabase/supabase-js';
+import { unstable_cache } from 'next/cache';
+import { getWebEnv } from '../env.ts';
+import { loadDevFixture, MemoryContentRepository } from './memory-repository.ts';
+import { SupabaseContentRepository } from './supabase-repository.ts';
+import type { ContentRepository } from './types.ts';
+
+/** Cache tags, invalidated by admin writes from M2 (content_version, §7.5). */
+export const CONTENT_TAGS = {
+  sections: 'sections',
+  plans: 'plans',
+  tips: (slug: string) => `tips:${slug}`,
+};
+const REVALIDATE_SECONDS = 60;
+
+function createRepository(): ContentRepository {
+  const env = getWebEnv();
+  if (env.CONTENT_SOURCE === 'memory') return new MemoryContentRepository(loadDevFixture());
+  if (!env.SUPABASE_URL || !env.SUPABASE_SERVICE_ROLE_KEY) throw new Error('Supabase env missing');
+  const db = createClient(env.SUPABASE_URL, env.SUPABASE_SERVICE_ROLE_KEY, {
+    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+  });
+  return new SupabaseContentRepository(db);
+}
+
+/**
+ * Public, non-personalised reads are cached for 60 s with tags. Only free content and section
+ * metadata go through this cache: VIP tips are never read here (INV-02, T-19).
+ */
+function withCache(repo: ContentRepository): ContentRepository {
+  return {
+    listActiveSections: unstable_cache(() => repo.listActiveSections(), ['sections'], {
+      revalidate: REVALIDATE_SECONDS,
+      tags: [CONTENT_TAGS.sections],
+    }),
+    getActiveSection: (slug) =>
+      unstable_cache(() => repo.getActiveSection(slug), ['section', slug], {
+        revalidate: REVALIDATE_SECONDS,
+        tags: [CONTENT_TAGS.sections],
+      })(),
+    listActivePlans: unstable_cache(() => repo.listActivePlans(), ['plans'], {
+      revalidate: REVALIDATE_SECONDS,
+      tags: [CONTENT_TAGS.plans],
+    }),
+    listPublishedTips: async (slug, limit) => {
+      const section = await repo.getActiveSection(slug);
+      // Defence in depth: only free sections may ever be cached.
+      if (section?.tier !== 'free') return repo.listPublishedTips(slug, limit);
+      return unstable_cache(
+        () => repo.listPublishedTips(slug, limit),
+        ['tips', slug, String(limit)],
+        {
+          revalidate: REVALIDATE_SECONDS,
+          tags: [CONTENT_TAGS.tips(slug)],
+        },
+      )();
+    },
+  };
+}
+
+let repository: ContentRepository | undefined;
+
+export function getContentRepository(): ContentRepository {
+  repository ??= withCache(createRepository());
+  return repository;
+}

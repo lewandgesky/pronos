@@ -1,0 +1,32 @@
+{
+  "name": "@pronostics/web",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "next dev -p 3000",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc -p tsconfig.json",
+    "e2e": "playwright test",
+    "lhci": "lhci autorun"
+  },
+  "dependencies": {
+    "@pronostics/shared": "workspace:*",
+    "@pronostics/ui": "workspace:*",
+    "@serwist/turbopack": "^9.5.15",
+    "@supabase/supabase-js": "^2.119.1",
+    "esbuild": "^0.28.2",
+    "next": "^16.4.6",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "serwist": "^9.5.15",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@lhci/cli": "^0.16.1",
+    "@playwright/test": "^1.65.1",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0"
+  }
+}

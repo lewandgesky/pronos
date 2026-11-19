@@ -4,10 +4,11 @@ Spécification : [docs/BLUEPRINT.md](docs/BLUEPRINT.md). Règles pour agents : [
 
 ## État
 
-| Milestone     | État                                                          |
-| ------------- | ------------------------------------------------------------- |
-| M0 Fondations | Fait localement (voir ci-dessous) ; CI à confirmer sur GitHub |
-| M1 à M9       | À faire                                                       |
+| Milestone           | État                                                         |
+| ------------------- | ------------------------------------------------------------ |
+| M0 Fondations       | Commité sur main ; CI à confirmer sur GitHub                 |
+| M1 Lecture publique | Branche m1-public-reading ; e2e et Lighthouse verts en local |
+| M2 à M9             | À faire                                                      |
 
 ## Démarrer
 
@@ -28,4 +29,7 @@ corepack pnpm db:test
 - `relay/` : service de paiement (squelette M0 : `/healthz`, `MockPaymentProvider`, logger expurgé)
 - `supabase/migrations` : schéma complet du §6 avec RLS forcée partout
 - `supabase/tests` : pgTAP (T-03 verrouillage, règles de schéma)
-- `apps/` : `web` et `admin` arrivent en M1 et M2
+- `apps/web` : PWA Next.js (hubs, sections, offres, réglages, service worker)
+- `packages/ui` : design tokens relevés sur les captures et icônes SVG
+
+Sans Docker, l'app tourne sur un contenu en mémoire : créer `apps/web/.env.local` avec `CONTENT_SOURCE=memory`.

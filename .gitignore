@@ -9,3 +9,10 @@ coverage/
 supabase/.branches/
 supabase/.temp/
 .DS_Store
+apps/web/.next/
+apps/web/next-env.d.ts
+apps/web/tsconfig.tsbuildinfo
+apps/web/test-results/
+apps/web/playwright-report/
+apps/web/.lighthouseci/
+apps/web/public/sw.js

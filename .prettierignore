@@ -3,3 +3,9 @@ supabase/migrations/
 supabase/tests/
 supabase/seed.sql
 docs/
+apps/web/.next/
+apps/web/.lighthouseci/
+apps/web/test-results/
+apps/web/playwright-report/
+apps/web/dev-fixtures/
+apps/web/next-env.d.ts

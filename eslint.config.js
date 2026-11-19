@@ -4,7 +4,18 @@ import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
   {
-    ignores: ['**/node_modules/**', '**/dist/**', '**/.next/**', 'supabase/**', 'docs/**'],
+    ignores: [
+      '**/node_modules/**',
+      '**/dist/**',
+      '**/.next/**',
+      '**/.lighthouseci/**',
+      '**/test-results/**',
+      '**/next-env.d.ts',
+      '**/lighthouserc.cjs',
+      'scripts/**',
+      'supabase/**',
+      'docs/**',
+    ],
   },
   js.configs.recommended,
   ...tseslint.configs.strictTypeChecked,
@@ -20,6 +31,10 @@ export default tseslint.config(
     rules: {
       // ADR-01: no `any`, ever.
       '@typescript-eslint/no-explicit-any': 'error',
+      '@typescript-eslint/no-unused-vars': [
+        'error',
+        { argsIgnorePattern: '^_', varsIgnorePattern: '^_' },
+      ],
       // INV-10: money is integer XAF. Float parsing is banned; use Number.parseInt + xaf().
       'no-restricted-globals': [
         'error',

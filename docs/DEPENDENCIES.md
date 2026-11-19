@@ -11,6 +11,20 @@ Chaque dépendance a une justification écrite. Versions verrouillées par `pnpm
 | `eslint`, `@eslint/js`, `typescript-eslint` | dev | Lint typé strict, interdiction de `any` et des flottants pour l'argent (INV-10) |
 | `prettier` | dev | Format vérifié en CI (§13) |
 
+## Ajoutées en M1 (apps/web, packages/ui)
+
+| Paquet | Où | Pourquoi |
+|---|---|---|
+| `next`, `react`, `react-dom` | web | BFF et PWA imposés par l'ADR-02 et le §5 |
+| `@supabase/supabase-js` | web (serveur uniquement) | Accès base avec la clé service_role côté serveur (§5) |
+| `serwist`, `@serwist/turbopack` | web | Service worker par une bibliothèque maintenue (§11), compatible avec Turbopack (build par défaut de Next 16) |
+| `esbuild` | web | Requis par `@serwist/turbopack` pour compiler le service worker |
+| `@playwright/test` | web (dev) | Tests e2e, outil recommandé au §12 |
+| `@lhci/cli` | web (dev) | T-16 : Lighthouse mobile ≥ 90 et budgets bloquants en CI |
+| `@types/react`, `@types/react-dom`, `react` | dev | Types et JSX pour `packages/ui` |
+
+Choix validés le 2026-11-19 : i18n maison (pas de `next-intl`), icônes SVG maison (pas de `lucide-react`).
+
 ## Volontairement absent
 
 - **Pas de `tsx`/`ts-node`** : Node 24 exécute le TypeScript « effaçable » nativement.

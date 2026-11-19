@@ -1,0 +1,55 @@
+/*
+ * Design tokens (blueprint §2). Colours sampled from docs/reference/free-hub.jpg and vip-hub.jpg
+ * (pipette, dominant colour of each element). Geometry measured on the 540 px wide captures,
+ * converted to CSS px for a 360 px wide viewport (factor 1.5).
+ * Components must use these variables, never raw values.
+ */
+:root {
+  /* Brand */
+  --color-free: #438e00; /* Free icons (sampled #438E00) */
+  --color-vip: #f8b800; /* VIP icons (sampled #F8B800) */
+  --color-page: #2d3a69; /* static page icon, e.g. Privacy (sampled #2E3868) */
+  /* Active tab: sampled #768304, darkened to #6B7703 so white text reaches AA 4.5:1 (§11). */
+  --color-tab-active: #6b7703;
+  --color-tab-active-text: #ffffff;
+  --color-tab-indicator: #768304;
+  --color-tab-inactive: #d9d9d9;
+  --color-tab-inactive-text: #111111;
+  --color-settings-icon: #5c7886; /* gear (sampled #5C7886) */
+
+  /* Surfaces and text */
+  --color-surface: #ffffff;
+  --color-text: #111111;
+  --color-text-muted: #555555;
+  --color-nav-bg: #ffffff;
+  --color-divider: #e6e6e6;
+  --color-overlay: rgb(255 255 255 / 0.55);
+  --color-won: #1e7b34;
+  --color-lost: #b3261e;
+  --color-void: #555555;
+  --color-pending: #8a6d00;
+
+  /* Pitch background (CSS gradient instead of a photo, §2: limited data plans) */
+  --pitch-stands: #2b3a2c;
+  --pitch-grass-light: #5c9a3a;
+  --pitch-grass-dark: #4b8530;
+
+  /* Geometry */
+  --radius-card: 10px; /* card corners (~14 px on the capture) */
+  --radius-header: 18px; /* header bottom corners */
+  --radius-tab: 12px;
+  --card-min-height: 58px; /* 88 px on the capture */
+  --card-gap: 15px;
+  --page-gutter: 12px; /* 18 px on the capture */
+  --header-height: 64px;
+  --nav-height: 68px;
+  --icon-size: 30px;
+  --touch-target: 44px; /* §11 accessibility minimum */
+
+  /* Typography */
+  --font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-size-title: 1.125rem;
+  --font-size-card: 1rem;
+  --font-size-small: 0.875rem;
+  --shadow-card: 0 1px 3px rgb(0 0 0 / 0.25);
+}

@@ -1,4 +1,4 @@
 {
   "extends": "./packages/config/tsconfig.base.json",
-  "include": ["packages/*/src/**/*.ts", "relay/src/**/*.ts", "*.config.ts"]
+  "include": ["packages/shared/src/**/*.ts", "relay/src/**/*.ts", "*.config.ts"]
 }

@@ -8,7 +8,7 @@
   },
   "scripts": {
     "lint": "eslint .",
-    "typecheck": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json && pnpm -r --if-present typecheck",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "vitest run",
@@ -18,7 +18,8 @@
     "db:lint": "supabase db lint --level error",
     "relay:dev": "node --watch relay/src/index.ts",
     "build": "pnpm -r --if-present build",
-    "e2e": "pnpm -r --if-present e2e"
+    "e2e": "pnpm -r --if-present e2e",
+    "check:canary": "node scripts/check-canary.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
