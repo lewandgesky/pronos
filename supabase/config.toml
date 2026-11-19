@@ -1,0 +1,29 @@
+# Local Supabase stack (supabase start). Only the settings this project relies on are listed;
+# everything else uses Supabase CLI defaults.
+project_id = "pronostics"
+
+[api]
+enabled = true
+port = 54321
+# The browser never talks to Supabase directly (ADR-02). Exposing only `public` keeps PostgREST
+# default, but anon/authenticated hold no grants there (INV-08).
+schemas = ["public"]
+
+[db]
+port = 54322
+major_version = 17
+
+[db.seed]
+enabled = true
+sql_paths = ["./seed.sql"]
+
+[auth]
+enabled = true
+site_url = "http://localhost:3001"
+
+[auth.mfa]
+max_enrolled_factors = 10
+
+[auth.mfa.totp]
+enroll_enabled = true
+verify_enabled = true
