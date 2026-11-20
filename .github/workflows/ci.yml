@@ -89,6 +89,11 @@ jobs:
           echo "::add-mask::$PEPPER"
           echo "RELAY_SHARED_SECRET=$RELAY_SECRET" >> "$GITHUB_ENV"
           echo "PHONE_HMAC_PEPPER=$PEPPER" >> "$GITHUB_ENV"
+          for name in JWT_SIGNING_SECRET WATERMARK_SECRET; do
+            value=$(openssl rand -hex 32)
+            echo "::add-mask::$value"
+            echo "$name=$value" >> "$GITHUB_ENV"
+          done
           # Edge Functions run in Docker and reach the relay on the host.
           printf "RELAY_SHARED_SECRET=%s\nRELAY_URL=http://host.docker.internal:8080\n" "$RELAY_SECRET" > supabase/functions/.env
       - run: supabase start

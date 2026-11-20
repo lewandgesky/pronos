@@ -9,9 +9,14 @@ import type { ContentRepository, SectionRow, TipRow } from './types.ts';
 
 export const TIPS_PAGE_SIZE = 50;
 
-/** Who is asking. In M1 nobody has VIP access; sessions arrive in M4 (INV-15). */
+/**
+ * Who is asking (M4). Resolved from the session cookie AND the database on every request
+ * (INV-15, server/session/access.ts); `status` drives the T-04 answers for locked sections.
+ */
 export interface Viewer {
   hasVipAccess: boolean;
+  status?: 'anonymous' | 'invalid' | 'ok' | 'revoked' | 'banned' | 'expired' | 'unknown';
+  watermark?: string;
 }
 export const ANONYMOUS: Viewer = { hasVipAccess: false };
 

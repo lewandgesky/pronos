@@ -45,9 +45,9 @@ function withCache(repo: ContentRepository): ContentRepository {
     }),
     getContentVersion: () => repo.getContentVersion(),
     listPublishedTips: async (slug, limit) => {
-      const section = await repo.getActiveSection(slug);
-      // Defence in depth: only free sections may ever be cached.
-      if (section?.tier !== 'free') return repo.listPublishedTips(slug, limit);
+      // Server-side data cache only (never an HTTP or CDN cache: VIP answers are private,
+      // no-store). For VIP sections it is filled and read only by getSectionContent AFTER the
+      // database access check (INV-15, T-19), so a non-subscriber never reaches it.
       // The key includes content_version: a publication or cancellation in the admin (M2)
       // makes the next read miss the cache at once, without any call from the database.
       const version = await repo.getContentVersion();

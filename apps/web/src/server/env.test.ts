@@ -12,12 +12,26 @@ function variables(source: Record<string, string>): readonly string[] {
 }
 
 describe('web env (ADR-13)', () => {
-  it('requires Supabase credentials, the phone pepper and the public URL by default', () => {
+  it('requires Supabase, payment and session secrets by default', () => {
     expect(variables({})).toEqual([
+      'JWT_SIGNING_SECRET',
       'PHONE_HMAC_PEPPER',
       'PUBLIC_APP_URL',
       'SUPABASE_SERVICE_ROLE_KEY',
       'SUPABASE_URL',
+      'WATERMARK_SECRET',
+    ]);
+  });
+
+  it('refuses the dev recovery channel on a deployed environment', () => {
+    expect(
+      variables({ CONTENT_SOURCE: 'memory', RECOVERY_PROOF: 'dev', VERCEL_ENV: 'preview' }),
+    ).toEqual(['CONTENT_SOURCE', 'RECOVERY_PROOF']);
+  });
+
+  it('needs the previous kid together with the previous secret (rotation)', () => {
+    expect(variables({ CONTENT_SOURCE: 'memory', JWT_PREVIOUS_SECRET: 'x'.repeat(32) })).toEqual([
+      'JWT_PREVIOUS_KID',
     ]);
   });
 

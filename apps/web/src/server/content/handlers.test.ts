@@ -105,3 +105,42 @@ describe('tips cache key (M2: invalidation by content_version)', () => {
     expect(tipsCacheKey('football-tips', 50, 3)).toEqual(tipsCacheKey('football-tips', 50, 3));
   });
 });
+
+describe('VIP access (M4, INV-15, T-04, T-19)', () => {
+  const vip = { hasVipAccess: true, status: 'ok' as const, watermark: 'ABCD2345' };
+
+  it('serves VIP tips to an active session, with the watermark, never cacheable', async () => {
+    const res = await handleTipsRequest(repo, tipsUrl('special-vip'), 'fr', vip);
+    expect(res.status).toBe(200);
+    const body = tipsResponseSchema.parse(res.body);
+    expect(body.wm).toBe('ABCD2345');
+    expect(body.tips.length).toBeGreaterThan(0);
+    expect(res.headers['cache-control']).toBe('private, no-store');
+  });
+
+  it.each([
+    ['no cookie', { hasVipAccess: false, status: 'anonymous' as const }, 402],
+    ['expired beyond grace', { hasVipAccess: false, status: 'expired' as const }, 402],
+    ['revoked session', { hasVipAccess: false, status: 'revoked' as const }, 401],
+    ['unknown session', { hasVipAccess: false, status: 'unknown' as const }, 401],
+    ['forged token', { hasVipAccess: false, status: 'invalid' as const }, 401],
+    ['banned subscriber', { hasVipAccess: false, status: 'banned' as const }, 403],
+  ])('T-04: %s -> %i, without any content', async (_label, viewer, status) => {
+    const res = await handleTipsRequest(repo, tipsUrl('special-vip'), 'fr', viewer);
+    expect(res.status).toBe(status);
+    expect(JSON.stringify(res.body)).not.toContain(CANARY);
+    expect(res.headers['cache-control']).toBe('private, no-store');
+  });
+
+  it('does not add a watermark to free sections', async () => {
+    const res = await handleTipsRequest(repo, tipsUrl('favorite-tips'), 'fr', vip);
+    expect(tipsResponseSchema.parse(res.body).wm).toBeUndefined();
+  });
+
+  it('unlocks the VIP cards in GET /api/sections for an active session, uncacheable', async () => {
+    const res = await handleSectionsRequest(repo, 'fr', vip);
+    const body = sectionsResponseSchema.parse(res.body);
+    expect(body.sections.every((s) => !s.locked)).toBe(true);
+    expect(res.headers['cache-control']).toBe('private, no-store');
+  });
+});

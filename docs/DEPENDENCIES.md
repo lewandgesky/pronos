@@ -54,3 +54,7 @@ File d'attente et correspondance référence/commande du relais : `node:sqlite`,
 |---|---|
 | Supabase CLI + Docker | `db:start`, `db:reset`, `db:test` (pgTAP) |
 | gitleaks | Scan de secrets en CI (§10) |
+
+## M4
+
+Aucune dépendance ajoutée : les JWT de session sont signés et vérifiés avec Web Crypto (HS256), sans `jose`.

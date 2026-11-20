@@ -64,6 +64,8 @@ export type TipDto = z.infer<typeof tipDtoSchema>;
 export const tipsResponseSchema = z.object({
   section: sectionDtoSchema,
   tips: z.array(tipDtoSchema),
+  /** Watermark code of the session (§7.6), only on VIP content. */
+  wm: z.string().optional(),
 });
 export type TipsResponse = z.infer<typeof tipsResponseSchema>;
 

@@ -35,9 +35,30 @@ export function ResultBadge({ result, t }: { result: ResultStatus; t: T }) {
   );
 }
 
-export function TipCard({ tip, t, locale }: { tip: TipDto; t: T; locale: Locale }) {
+/**
+ * `watermark` (§7.6, VIP only): the session code repeated faintly in diagonal over the card. It is
+ * decorative for assistive technologies and deters screenshots being resold; it does not prevent.
+ */
+export function TipCard({
+  tip,
+  t,
+  locale,
+  watermark,
+}: {
+  tip: TipDto;
+  t: T;
+  locale: Locale;
+  watermark?: string;
+}) {
   return (
-    <article className="panel tip">
+    <article className={watermark ? 'panel tip tip--watermarked' : 'panel tip'}>
+      {watermark ? (
+        <div className="tip__watermark" aria-hidden="true" data-testid="watermark">
+          {Array.from({ length: 12 }, (_, i) => (
+            <span key={i}>{watermark}</span>
+          ))}
+        </div>
+      ) : null}
       <ul className="tip__legs">
         {tip.legs.map((leg, index) => (
           <li className="tip__leg" key={`${tip.id}-${String(index)}`}>

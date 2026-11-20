@@ -21,5 +21,12 @@ export const createPaymentOutputSchema = z.object({
 });
 export type CreatePaymentOutput = z.infer<typeof createPaymentOutputSchema>;
 
-export const paymentStatusOutputSchema = z.object({ status: paymentStatusSchema });
+export const paymentStatusOutputSchema = z.object({
+  status: paymentStatusSchema,
+  /**
+   * M4 (§7.6): 'granted' when this poll opened the VIP session on this device (first claim of a
+   * confirmed order); 'claimed' when the order was already claimed (use account recovery).
+   */
+  access: z.enum(['granted', 'claimed']).optional(),
+});
 export type PaymentStatusOutput = z.infer<typeof paymentStatusOutputSchema>;

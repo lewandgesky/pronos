@@ -24,6 +24,7 @@ export function PaymentStatusView({
 }) {
   const t = createTranslator(messages);
   const [view, setView] = useState<View>(orderId ? 'pending' : 'unknown');
+  const [access, setAccess] = useState<'granted' | 'claimed' | null>(null);
 
   useEffect(() => {
     if (!orderId) return;
@@ -41,6 +42,7 @@ export function PaymentStatusView({
         const parsed = paymentStatusOutputSchema.safeParse(await res.json());
         if (parsed.success && parsed.data.status !== 'pending') {
           setView(parsed.data.status);
+          setAccess(parsed.data.access ?? null);
           return;
         }
       } catch {
@@ -74,7 +76,19 @@ export function PaymentStatusView({
           <p>
             <strong>{t('payReturn.confirmed')}</strong>
           </p>
-          <p>{t('payReturn.confirmedNote')}</p>
+          {access === 'granted' ? (
+            <>
+              <p>{t('payReturn.granted')}</p>
+              <Link className="button" href="/vip">
+                {t('payReturn.seeVip')}
+              </Link>
+            </>
+          ) : (
+            <>
+              <p>{t('payReturn.claimed')}</p>
+              <Link href="/recover">{t('settings.recover')}</Link>
+            </>
+          )}
         </>
       ) : null}
       {view === 'failed' || view === 'refunded' ? <p>{t('payReturn.failed')}</p> : null}

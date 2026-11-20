@@ -2,6 +2,8 @@ import { LOCALES } from '@pronostics/shared';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { AppShell } from '../../components/app-shell.tsx';
+import { SubscriptionPanel } from '../../components/subscription-panel.tsx';
+import { messagesFor } from '../../i18n/messages.ts';
 import { getTranslator } from '../../i18n/server.ts';
 import { setLocaleAction } from './actions.ts';
 
@@ -35,6 +37,7 @@ export default async function SettingsPage() {
             ))}
           </form>
         </section>
+        <SubscriptionPanel locale={locale} messages={messagesFor(locale)} />
         <section className="panel" aria-labelledby="legal-title">
           <h2 id="legal-title">{t('settings.legal')}</h2>
           <Link href="/s/privacy-policy">{t('settings.privacy')}</Link>

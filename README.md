@@ -4,13 +4,14 @@ Spécification : [docs/BLUEPRINT.md](docs/BLUEPRINT.md). Règles pour agents : [
 
 ## État
 
-| Milestone           | État                                                                                         |
-| ------------------- | -------------------------------------------------------------------------------------------- |
-| M0 Fondations       | Commité sur main ; CI à confirmer sur GitHub                                                 |
-| M1 Lecture publique | Branche m1-public-reading ; e2e et Lighthouse verts en local                                 |
-| M2 Admin et tips    | Branche m2-admin-tips ; SQL et unitaires verts, auth réelle à vérifier                       |
-| M3 Paiement         | Branche m3-payment ; SQL, unitaires et relais verts, parcours complet à vérifier avec Docker |
-| M4 à M9             | À faire                                                                                      |
+| Milestone           | État                                                                                                |
+| ------------------- | --------------------------------------------------------------------------------------------------- |
+| M0 Fondations       | Commité sur main ; CI à confirmer sur GitHub                                                        |
+| M1 Lecture publique | Branche m1-public-reading ; e2e et Lighthouse verts en local                                        |
+| M2 Admin et tips    | Branche m2-admin-tips ; SQL et unitaires verts, auth réelle à vérifier                              |
+| M3 Paiement         | Branche m3-payment ; SQL, unitaires et relais verts, parcours complet à vérifier avec Docker        |
+| M4 Accès VIP        | Branche m4-vip-access ; sessions, appareils, filigrane, récupération (canal SMS/WhatsApp à choisir) |
+| M5 à M9             | À faire                                                                                             |
 
 ## Démarrer
 

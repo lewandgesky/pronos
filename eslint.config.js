@@ -9,6 +9,7 @@ export default tseslint.config(
       '**/dist/**',
       '**/.next/**',
       '**/.next-verify/**',
+      '**/.next-demo/**',
       '**/.lighthouseci/**',
       '**/test-results/**',
       '**/next-env.d.ts',

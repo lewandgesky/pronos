@@ -1,12 +1,20 @@
 import { expect, test } from '@playwright/test';
 
 /**
- * M3 end to end with the mock provider, against the full local stack (Supabase with Edge
- * Functions, relay in mock mode, web on Supabase): /package -> relay mock page -> webhook ->
- * relay re-verification -> signed event -> payment-webhook -> fn_confirm_payment -> confirmed.
- * Run with playwright.payments.config.ts (CI job "e2e", or locally once Docker is installed).
+ * End to end with the mock provider, against the full local stack (Supabase with Edge Functions,
+ * relay in mock mode, web on Supabase). Run with playwright.payments.config.ts (CI job "e2e", or
+ * locally once Docker is installed).
+ *
+ * T-15 (§12): payment (mock) -> webhook -> relay re-verification -> signed event ->
+ * fn_confirm_payment -> session claimed on this device -> VIP unlocked -> tip with watermark.
+ * The creator link part of T-15 arrives with referrals (M5).
  */
-test('a mock Mobile Money payment ends with a confirmed order', async ({ page }) => {
+const CANARY = 'CANARY_VIP_7f3a';
+
+test('T-15: mock payment unlocks VIP on this device, tips carry the watermark', async ({
+  page,
+  browser,
+}) => {
   await page.goto('/package');
   await page.getByLabel(/Hebdomadaire/).check();
   await page.getByLabel('Numéro Mobile Money (MTN ou Orange)').fill('6 77 00 11 22');
@@ -18,10 +26,53 @@ test('a mock Mobile Money payment ends with a confirmed order', async ({ page })
 
   await expect(page).toHaveURL(/\/pay\/return\?order=[0-9a-f-]{36}$/);
   await expect(page.getByText('Paiement confirmé, merci !')).toBeVisible({ timeout: 60_000 });
+  await expect(page.getByText('Accès VIP activé sur cet appareil.')).toBeVisible();
 
+  // The same order does not open a second session (§7.6).
   const order = new URL(page.url()).searchParams.get('order') ?? '';
-  const status = await page.request.get(`/api/payments/${order}/status`);
-  expect(await status.json()).toEqual({ status: 'confirmed' });
+  const again = await page.request.get(`/api/payments/${order}/status`);
+  expect(await again.json()).toEqual({ status: 'confirmed', access: 'claimed' });
+
+  // VIP unlocked: the content is served, with the watermark.
+  await page.getByRole('link', { name: 'Voir les sections VIP' }).click();
+  await page.locator('.section-card').first().click();
+  await expect(page).toHaveURL(/\/s\/special-vip$/);
+  await expect(page.getByText(CANARY).first()).toBeVisible();
+  await expect(page.getByTestId('watermark').first()).toBeVisible();
+  const api = await page.request.get('/api/tips?section=special-vip');
+  expect(api.status()).toBe(200);
+  expect(((await api.json()) as { wm?: string }).wm).toMatch(/^[A-Z2-7]{8}$/);
+  expect(api.headers()['cache-control']).toBe('private, no-store');
+
+  // T-19 / T-04: right after, a visitor without a session gets 402 and no content.
+  const stranger = await browser.newContext();
+  const res = await stranger.request.get('/api/tips?section=special-vip');
+  expect(res.status()).toBe(402);
+  expect(await res.text()).not.toContain(CANARY);
+  const html = await (await stranger.request.get('/s/special-vip')).text();
+  expect(html).not.toContain(CANARY);
+  await stranger.close();
+
+  // Settings show the subscription and this device.
+  await page.goto('/settings');
+  await expect(page.getByText(/Actif jusqu’au/)).toBeVisible();
+  await expect(page.getByText('Cet appareil')).toBeVisible();
+});
+
+test('T-04: a forged session cookie gets 401, not content', async ({ browser, baseURL }) => {
+  const context = await browser.newContext();
+  await context.addCookies([
+    {
+      name: '__Host-session',
+      value: 'eyJhbGciOiJub25lIn0.e30.',
+      url: baseURL ?? 'http://localhost:3200',
+      secure: true,
+    },
+  ]);
+  const res = await context.request.get('/api/tips?section=special-vip');
+  expect(res.status()).toBe(401);
+  expect(await res.text()).not.toContain(CANARY);
+  await context.close();
 });
 
 test('an invalid number is refused before any order is created', async ({ page }) => {

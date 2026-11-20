@@ -32,6 +32,14 @@ export interface PaymentDeps {
     returnUrl: string;
   }): Promise<{ paymentUrl: string }>;
   paymentStatus(orderId: string): Promise<PaymentStatus | null>;
+  /** fn_claim_payment_session: opens the device session once per confirmed order (§7.6). */
+  claimSession(
+    orderId: string,
+    label: string,
+  ): Promise<{
+    result: 'created' | 'already_claimed' | 'not_confirmed' | 'unknown_order';
+    sessionId: string | null;
+  }>;
   returnUrl(orderId: string): string;
 }
 
@@ -94,11 +102,23 @@ export async function handlePaymentStatus(
   deps: PaymentDeps,
   orderId: string,
   ip: string | null,
-): Promise<Result> {
+  deviceLabel = 'Web',
+): Promise<Result & { sessionId?: string }> {
   if (!orderIdSchema.safeParse(orderId).success) return fail(400, 'invalid_request');
   if (!(await deps.rateLimit(`status:ip:${ip ?? 'unknown'}`, 30, 60)))
     return fail(429, 'rate_limited');
   const status = await deps.paymentStatus(orderId);
   if (!status) return fail(404, 'not_found');
-  return { status: 200, body: paymentStatusOutputSchema.parse({ status }) };
+  if (status !== 'confirmed')
+    return { status: 200, body: paymentStatusOutputSchema.parse({ status }) };
+
+  const claim = await deps.claimSession(orderId, deviceLabel);
+  if (claim.result === 'created' && claim.sessionId) {
+    return {
+      status: 200,
+      body: paymentStatusOutputSchema.parse({ status, access: 'granted' }),
+      sessionId: claim.sessionId,
+    };
+  }
+  return { status: 200, body: paymentStatusOutputSchema.parse({ status, access: 'claimed' }) };
 }

@@ -3,6 +3,7 @@ import { paymentStatusSchema, toByteaHex } from '@pronostics/shared';
 import { headers } from 'next/headers';
 import { z } from 'zod';
 import { getWebEnv } from '../env.ts';
+import { claimPaymentSession } from '../session/index.ts';
 import type { PaymentDeps } from './handlers.ts';
 
 /**
@@ -68,6 +69,7 @@ export function getPaymentDeps(): PaymentDeps | null {
       if (res.error) throw new Error('status read failed');
       return paymentStatusSchema.nullable().parse(res.data as unknown);
     },
+    claimSession: (orderId, label) => claimPaymentSession(orderId, label),
     returnUrl: (orderId) => `${appUrl}/pay/return?order=${orderId}`,
   };
 }

@@ -20,6 +20,14 @@ export interface HandlerResponse {
 }
 
 const PUBLIC_60S = 'public, s-maxage=60, stale-while-revalidate=300';
+
+export function lockedHttpStatus(viewer: Viewer): 401 | 402 | 403 {
+  if (viewer.status === 'banned') return 403;
+  if (viewer.status === 'invalid' || viewer.status === 'revoked' || viewer.status === 'unknown') {
+    return 401;
+  }
+  return 402;
+}
 const NO_STORE = 'private, no-store';
 
 export async function handleSectionsRequest(
@@ -60,17 +68,29 @@ export async function handleTipsRequest(
         body: apiError('not_found', 'Section not found'),
         headers: { 'cache-control': PUBLIC_60S },
       };
-    case 'locked':
+    case 'locked': {
+      // T-04: no session or expired -> 402 with the offers; invalid, revoked or unknown session ->
+      // 401; banned -> 403. Never any content (INV-02).
+      const status = lockedHttpStatus(viewer);
       return {
-        status: 402,
-        body: lockedResponseSchema.parse({ locked: true, plans: content.plans }),
+        status,
+        body:
+          status === 402
+            ? lockedResponseSchema.parse({ locked: true, plans: content.plans })
+            : apiError(status === 403 ? 'banned' : 'session_invalid', 'Access denied'),
         headers: { 'cache-control': NO_STORE },
       };
+    }
     case 'tips':
       return {
         status: 200,
-        body: tipsResponseSchema.parse({ section: content.section, tips: content.tips }),
+        body: tipsResponseSchema.parse({
+          section: content.section,
+          tips: content.tips,
+          ...(content.section.tier === 'vip' && viewer.watermark ? { wm: viewer.watermark } : {}),
+        }),
         headers: {
+          // T-19: VIP answers are personal and never cached by a browser or a CDN.
           'cache-control': content.section.tier === 'free' ? PUBLIC_60S : NO_STORE,
           vary: 'Cookie',
         },

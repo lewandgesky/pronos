@@ -7,6 +7,7 @@ import { PaywallPreview } from '../../../components/paywall-preview.tsx';
 import { getTranslator } from '../../../i18n/server.ts';
 import { getContentRepository } from '../../../server/content/index.ts';
 import { getSectionContent } from '../../../server/content/service.ts';
+import { getViewer } from '../../../server/session/index.ts';
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -14,8 +15,9 @@ interface Props {
 
 async function load(slug: string) {
   const { locale, t } = await getTranslator();
-  const content = await getSectionContent(getContentRepository(), slug, locale);
-  return { locale, t, content };
+  const viewer = await getViewer();
+  const content = await getSectionContent(getContentRepository(), slug, locale, viewer);
+  return { locale, t, content, viewer };
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -25,8 +27,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 /** One section: tip list (free), paywall (VIP without access) or static page (§2). */
 export default async function SectionPage({ params }: Props) {
-  const { locale, t, content } = await load((await params).slug);
+  const { locale, t, content, viewer } = await load((await params).slug);
   if (content.kind === 'not_found') notFound();
+  const watermark = content.section.tier === 'vip' ? viewer.watermark : undefined;
+  const sessionEnded = viewer.status === 'revoked' || viewer.status === 'unknown';
 
   const { section } = content;
   return (
@@ -45,10 +49,19 @@ export default async function SectionPage({ params }: Props) {
           <div className="paywall__overlay">
             <Icon name="lock" />
             <h2 id="paywall-title">{t('paywall.title')}</h2>
-            <p>{t('paywall.body')}</p>
+            <p>
+              {viewer.status === 'banned'
+                ? t('paywall.banned')
+                : sessionEnded
+                  ? t('paywall.sessionEnded')
+                  : viewer.status === 'expired'
+                    ? t('paywall.expired')
+                    : t('paywall.body')}
+            </p>
             <Link className="button" href="/package">
               {t('paywall.cta')}
             </Link>
+            <Link href="/recover">{t('paywall.recover')}</Link>
             <span className="sr-only">{t('paywall.preview')}</span>
           </div>
         </section>
@@ -62,7 +75,13 @@ export default async function SectionPage({ params }: Props) {
         ) : (
           <div className="stack">
             {content.tips.map((tip) => (
-              <TipCard key={tip.id} tip={tip} t={t} locale={locale} />
+              <TipCard
+                key={tip.id}
+                tip={tip}
+                t={t}
+                locale={locale}
+                {...(watermark ? { watermark } : {})}
+              />
             ))}
           </div>
         )

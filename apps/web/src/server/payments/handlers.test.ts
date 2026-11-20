@@ -23,6 +23,9 @@ function deps(overrides: Partial<PaymentDeps> = {}) {
     createOrder,
     requestProvider,
     paymentStatus: vi.fn(() => Promise.resolve('pending' as const)),
+    claimSession: vi.fn(() =>
+      Promise.resolve({ result: 'not_confirmed' as const, sessionId: null }),
+    ),
     returnUrl: (orderId: string) => `https://tonapp.app/pay/return?order=${orderId}`,
     ...overrides,
   };
@@ -136,5 +139,46 @@ describe('GET /api/payments/{id}/status (§8.1)', () => {
         )
       ).status,
     ).toBe(429);
+  });
+});
+
+describe('session claim on the first confirmed status (M4, §7.6)', () => {
+  const SESSION = '00000000-0000-4000-8000-0000000000a1';
+
+  it('opens the session once and says so', async () => {
+    const claimSession = vi.fn((_order: string, _label: string) =>
+      Promise.resolve({ result: 'created' as const, sessionId: SESSION }),
+    );
+    const { d } = deps({
+      paymentStatus: vi.fn(() => Promise.resolve('confirmed' as const)),
+      claimSession,
+    });
+    const res = await handlePaymentStatus(d, ORDER, null, 'Android');
+    expect(res).toEqual({
+      status: 200,
+      body: { status: 'confirmed', access: 'granted' },
+      sessionId: SESSION,
+    });
+    expect(claimSession).toHaveBeenCalledWith(ORDER, 'Android');
+  });
+
+  it('an order already claimed creates no session: recovery is needed', async () => {
+    const { d } = deps({
+      paymentStatus: vi.fn(() => Promise.resolve('confirmed' as const)),
+      claimSession: vi.fn(() =>
+        Promise.resolve({ result: 'already_claimed' as const, sessionId: null }),
+      ),
+    });
+    const res = await handlePaymentStatus(d, ORDER, null);
+    expect(res).toEqual({ status: 200, body: { status: 'confirmed', access: 'claimed' } });
+  });
+
+  it('does not try to claim while the payment is pending', async () => {
+    const claimSession = vi.fn(() =>
+      Promise.resolve({ result: 'not_confirmed' as const, sessionId: null }),
+    );
+    const { d } = deps({ claimSession });
+    await handlePaymentStatus(d, ORDER, null);
+    expect(claimSession).not.toHaveBeenCalled();
   });
 });
