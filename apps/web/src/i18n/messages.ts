@@ -22,3 +22,8 @@ const MESSAGES: Record<Locale, Messages> = {
 export function translator(locale: Locale): Translate {
   return createTranslator(MESSAGES[locale]);
 }
+
+/** Full message table of a locale, for client components (they build their own translator). */
+export function messagesFor(locale: Locale): Messages {
+  return MESSAGES[locale];
+}

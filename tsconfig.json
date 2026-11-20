@@ -1,4 +1,9 @@
 {
   "extends": "./packages/config/tsconfig.base.json",
-  "include": ["packages/shared/src/**/*.ts", "relay/src/**/*.ts", "*.config.ts"]
+  "include": [
+    "packages/shared/src/**/*.ts",
+    "relay/src/**/*.ts",
+    "supabase/functions/_shared/**/*.ts",
+    "*.config.ts"
+  ]
 }

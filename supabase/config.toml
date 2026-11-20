@@ -34,3 +34,16 @@ max_enrolled_factors = 10
 [auth.mfa.totp]
 enroll_enabled = true
 verify_enabled = true
+
+# Edge Functions (M3). Secrets come from supabase/functions/.env locally (gitignored) and from
+# `supabase secrets set` in staging/production: RELAY_SHARED_SECRET, RELAY_URL.
+[edge_runtime]
+enabled = true
+
+# Called by the relay only: authenticated by the relay HMAC signature, not by a Supabase JWT.
+[functions.payment-webhook]
+verify_jwt = false
+
+# Called by the web BFF only: authenticated by an explicit service-key comparison.
+[functions.payment-create]
+verify_jwt = false

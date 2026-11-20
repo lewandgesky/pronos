@@ -7,3 +7,5 @@ export * from './format.ts';
 export * from './api/content.ts';
 export * from './i18n.ts';
 export * from './api/admin.ts';
+export * from './phone.ts';
+export * from './api/payments.ts';

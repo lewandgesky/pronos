@@ -10,7 +10,11 @@
     "allowJs": false,
     "incremental": true,
     "types": ["node"],
-    "plugins": [{ "name": "next" }]
+    "plugins": [
+      {
+        "name": "next"
+      }
+    ]
   },
   "include": [
     "next-env.d.ts",
@@ -18,7 +22,8 @@
     "src/**/*.tsx",
     ".next/types/**/*.ts",
     "*.config.ts",
-    "e2e/**/*.ts"
+    "e2e/**/*.ts",
+    "e2e-payments/**/*.ts"
   ],
   "exclude": ["node_modules", ".next"]
 }

@@ -4,10 +4,11 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "start": "node src/index.ts"
+    "start": "node --disable-warning=ExperimentalWarning src/index.ts"
   },
   "dependencies": {
     "@pronostics/shared": "workspace:*",
+    "fastify": "^5.12.8",
     "zod": "^4.6.7"
   }
 }

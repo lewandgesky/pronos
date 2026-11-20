@@ -34,10 +34,17 @@ Choix validés le 2026-11-19 : i18n maison (pas de `next-intl`), icônes SVG mai
 
 Aucune bibliothèque d'UI ni d'authentification supplémentaire : l'aperçu réutilise `TipCard` de `packages/ui`.
 
+## Ajoutées en M3 (relay)
+
+| Paquet | Où | Pourquoi |
+|---|---|---|
+| `fastify` | relay | Recommandé par le prompt M3 ; corps brut pour la signature, limite de taille, tests par `inject` |
+
+File d'attente et correspondance référence/commande du relais : `node:sqlite`, intégré à Node 24 (aucune dépendance).
+
 ## Volontairement absent
 
 - **Pas de `tsx`/`ts-node`** : Node 24 exécute le TypeScript « effaçable » nativement.
-- **Pas de framework HTTP pour le relais** : `node:http` suffit pour 3 routes (§9).
 - **Pas de paquet npm `supabase`** : la CLI s'installe à part (Scoop sur Windows, `supabase/setup-cli` en CI),
   ce qui évite un script `postinstall` qui télécharge un binaire.
 

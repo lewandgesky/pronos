@@ -12,8 +12,13 @@ function variables(source: Record<string, string>): readonly string[] {
 }
 
 describe('web env (ADR-13)', () => {
-  it('requires Supabase credentials by default', () => {
-    expect(variables({})).toEqual(['SUPABASE_SERVICE_ROLE_KEY', 'SUPABASE_URL']);
+  it('requires Supabase credentials, the phone pepper and the public URL by default', () => {
+    expect(variables({})).toEqual([
+      'PHONE_HMAC_PEPPER',
+      'PUBLIC_APP_URL',
+      'SUPABASE_SERVICE_ROLE_KEY',
+      'SUPABASE_URL',
+    ]);
   });
 
   it('accepts the in-memory source locally', () => {

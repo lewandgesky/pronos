@@ -9,7 +9,8 @@
     "start": "next start",
     "typecheck": "tsc -p tsconfig.json",
     "e2e": "playwright test",
-    "lhci": "lhci autorun"
+    "lhci": "lhci autorun",
+    "e2e:payments": "playwright test -c playwright.payments.config.ts"
   },
   "dependencies": {
     "@pronostics/shared": "workspace:*",

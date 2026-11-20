@@ -64,11 +64,13 @@ jobs:
         run: supabase db lint --level error
 
   e2e:
-    name: E2E and Lighthouse against local Supabase (T-05, T-16, T-17)
+    name: E2E and Lighthouse against local Supabase (T-05, T-16, T-17, M3 payment)
     runs-on: ubuntu-latest
     needs: [quality, database]
     env:
       CONTENT_SOURCE: supabase
+      # Return page after payment; matches the Playwright web server port.
+      PUBLIC_APP_URL: http://localhost:3200
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -79,6 +81,16 @@ jobs:
       - uses: supabase/setup-cli@v1
         with:
           version: latest
+      - name: Generate throwaway secrets for this run (never real ones)
+        run: |
+          RELAY_SECRET=$(openssl rand -hex 32)
+          PEPPER=$(openssl rand -hex 32)
+          echo "::add-mask::$RELAY_SECRET"
+          echo "::add-mask::$PEPPER"
+          echo "RELAY_SHARED_SECRET=$RELAY_SECRET" >> "$GITHUB_ENV"
+          echo "PHONE_HMAC_PEPPER=$PEPPER" >> "$GITHUB_ENV"
+          # Edge Functions run in Docker and reach the relay on the host.
+          printf "RELAY_SHARED_SECRET=%s\nRELAY_URL=http://host.docker.internal:8080\n" "$RELAY_SECRET" > supabase/functions/.env
       - run: supabase start
       - name: Export local Supabase URL and service key for the web server
         run: |
@@ -95,3 +107,14 @@ jobs:
         run: pnpm --filter @pronostics/web e2e
       - name: Lighthouse mobile (T-16)
         run: pnpm --filter @pronostics/web lhci
+      - name: Start the relay in mock mode (M3)
+        run: |
+          SUPABASE_WEBHOOK_URL="$SUPABASE_URL/functions/v1/payment-webhook" \
+          RELAY_PUBLIC_URL=http://localhost:8080 PAYMENT_PROVIDER=mock RELAY_STORE_PATH=/tmp/relay.sqlite \
+          nohup env -u SUPABASE_SERVICE_ROLE_KEY node relay/src/index.ts > /tmp/relay.log 2>&1 &
+          for i in $(seq 1 30); do curl -sf http://localhost:8080/healthz && break; sleep 1; done
+      - name: Mock payment end to end (M3, T-01 activation path)
+        run: pnpm --filter @pronostics/web e2e:payments
+      - name: Relay log on failure (structured, no phone numbers)
+        if: failure()
+        run: cat /tmp/relay.log || true

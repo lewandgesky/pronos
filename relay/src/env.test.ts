@@ -5,6 +5,7 @@ import { loadRelayEnv } from './env.ts';
 const base = {
   RELAY_SHARED_SECRET: 's'.repeat(32),
   SUPABASE_WEBHOOK_URL: 'http://127.0.0.1:54321/functions/v1/payment-webhook',
+  RELAY_PUBLIC_URL: 'http://127.0.0.1:8080',
 };
 
 function variablesOf(fn: () => unknown): readonly string[] {
@@ -23,9 +24,9 @@ describe('relay env (§5)', () => {
     expect(env.PORT).toBe(8080);
   });
 
-  it('requires the MoneyFusion key in moneyfusion mode', () => {
+  it('requires the MoneyFusion API link in moneyfusion mode', () => {
     expect(variablesOf(() => loadRelayEnv({ ...base, PAYMENT_PROVIDER: 'moneyfusion' }))).toEqual([
-      'MONEYFUSION_API_KEY',
+      'MONEYFUSION_API_URL',
     ]);
   });
 

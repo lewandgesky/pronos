@@ -33,8 +33,8 @@ test('a VIP card opens the paywall with a fake client-side preview', async ({ pa
   await expect(page.locator('.paywall__preview .tip')).toHaveCount(3);
   await page.getByRole('link', { name: 'Voir les offres' }).click();
   await expect(page).toHaveURL(/\/package$/);
-  await expect(page.getByText('2 000 FCFA')).toBeVisible();
-  await expect(page.getByText('600 FCFA')).toBeVisible();
+  // Prices of the offers, read from `plans` (one price element per offer).
+  await expect(page.locator('.plan__price')).toHaveText(['600 FCFA', '2 000 FCFA']);
 });
 
 test('the language can be switched to English and back', async ({ page }) => {

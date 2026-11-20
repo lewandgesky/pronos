@@ -389,3 +389,41 @@ a {
   gap: 12px;
   text-align: center;
 }
+
+/* Forms (payment) ------------------------------------------------------------------------------ */
+.field {
+  display: grid;
+  gap: 6px;
+  font-size: var(--font-size-small);
+  font-weight: 600;
+}
+
+.field input {
+  min-height: var(--touch-target);
+  padding: 8px 12px;
+  border: 1px solid var(--color-text-muted);
+  border-radius: var(--radius-tab);
+  font: inherit;
+  font-size: var(--font-size-card);
+  font-weight: 400;
+  background: var(--color-surface);
+}
+
+.plan input[type='radio'] {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--color-tab-active);
+  vertical-align: -3px;
+}
+
+.plan {
+  cursor: pointer;
+}
+
+.alert {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--color-surface);
+  border-left: 4px solid var(--color-lost);
+}
