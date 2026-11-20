@@ -7,7 +7,8 @@ import { z } from 'zod';
  * - M3 payments: phone pepper (ADR-04) and public URL of the app (return page after payment).
  * - M4 sessions: JWT signing key with its kid (+ optional previous key during a rotation) and the
  *   watermark secret. RECOVERY_PROOF selects the one-time code channel (O-05): "none" disables
- *   account recovery; "dev" prints codes on the server console and is refused when deployed.
+ *   account recovery; "dev" prints codes on the server console and is refused when deployed;
+ *   "whatsapp" sends them through the WhatsApp Cloud API (WHATSAPP_* settings required).
  */
 export const webEnvSchema = z
   .object({
@@ -27,7 +28,24 @@ export const webEnvSchema = z
       .regex(/^[a-z0-9-]{1,16}$/)
       .optional(),
     WATERMARK_SECRET: secretSchema.optional(),
-    RECOVERY_PROOF: z.enum(['none', 'dev']).default('none'),
+    RECOVERY_PROOF: z.enum(['none', 'dev', 'whatsapp']).default('none'),
+    WHATSAPP_PHONE_NUMBER_ID: z
+      .string()
+      .regex(/^\d{5,20}$/)
+      .optional(),
+    WHATSAPP_ACCESS_TOKEN: z.string().min(20).optional(),
+    WHATSAPP_TEMPLATE_NAME: z
+      .string()
+      .regex(/^[a-z0-9_]{1,512}$/)
+      .optional(),
+    WHATSAPP_TEMPLATE_LANG: z
+      .string()
+      .regex(/^[a-z]{2}(_[A-Z]{2})?$/)
+      .default('fr'),
+    WHATSAPP_API_VERSION: z
+      .string()
+      .regex(/^v\d+\.\d+$/)
+      .default('v26.0'),
     VERCEL_ENV: z.enum(['production', 'preview', 'development']).optional(),
   })
   .superRefine((env, ctx) => {
@@ -41,6 +59,11 @@ export const webEnvSchema = z
       require('PUBLIC_APP_URL');
       require('JWT_SIGNING_SECRET');
       require('WATERMARK_SECRET');
+    }
+    if (env.RECOVERY_PROOF === 'whatsapp') {
+      require('WHATSAPP_ACCESS_TOKEN');
+      require('WHATSAPP_PHONE_NUMBER_ID');
+      require('WHATSAPP_TEMPLATE_NAME');
     }
     if (Boolean(env.JWT_PREVIOUS_SECRET) !== Boolean(env.JWT_PREVIOUS_KID)) {
       ctx.addIssue({

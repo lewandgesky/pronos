@@ -8,6 +8,7 @@ import type { MeDeps, ProofProvider, RecoveryDeps } from './handlers.ts';
 import { randomSixDigits } from './handlers.ts';
 import { SESSION_TTL_SECONDS, signSession } from './jwt.ts';
 import { watermarkFor } from './watermark.ts';
+import { createWhatsAppProof } from './whatsapp.ts';
 
 /**
  * Next.js side of the device session (ADR-08, §7.6): the `__Host-` cookie (httpOnly, Secure,
@@ -142,6 +143,25 @@ const devProof: ProofProvider = {
   },
 };
 
+function recoveryProof(env: ReturnType<typeof getWebEnv>): ProofProvider | null {
+  if (env.RECOVERY_PROOF === 'dev') return devProof;
+  if (
+    env.RECOVERY_PROOF === 'whatsapp' &&
+    env.WHATSAPP_PHONE_NUMBER_ID &&
+    env.WHATSAPP_ACCESS_TOKEN &&
+    env.WHATSAPP_TEMPLATE_NAME
+  ) {
+    return createWhatsAppProof({
+      phoneNumberId: env.WHATSAPP_PHONE_NUMBER_ID,
+      accessToken: env.WHATSAPP_ACCESS_TOKEN,
+      template: env.WHATSAPP_TEMPLATE_NAME,
+      language: env.WHATSAPP_TEMPLATE_LANG,
+      apiVersion: env.WHATSAPP_API_VERSION,
+    });
+  }
+  return null;
+}
+
 const claimSchema = z.array(z.object({ result: z.string(), session_id: z.uuid().nullable() }));
 
 export function getRecoveryDeps(): RecoveryDeps | null {
@@ -180,7 +200,7 @@ export function getRecoveryDeps(): RecoveryDeps | null {
         : { result: 'invalid', sessionId: null };
     },
     // TODO(decision O-05): real SMS / WhatsApp provider still to choose (docs/OPEN_QUESTIONS.md).
-    proof: env.RECOVERY_PROOF === 'dev' ? devProof : null,
+    proof: recoveryProof(env),
     randomCode: randomSixDigits,
   };
 }

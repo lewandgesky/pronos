@@ -127,7 +127,13 @@ export async function handleRecoverStart(
   const challengeId = await deps.startChallenge(phoneHash, await codeHash(deps.pepper, code));
   // Same answer whether or not the number is a subscriber; only subscribers receive a code.
   if (await deps.hasSubscription(phoneHash)) {
-    await deps.proof.sendCode({ phone, code, challengeId });
+    try {
+      await deps.proof.sendCode({ phone, code, challengeId });
+    } catch (error) {
+      // A failure must not change the answer (it would reveal a subscriber). Log without the number.
+      const reason = error instanceof Error ? error.message : 'unknown error';
+      process.stderr.write(`[recovery] code not sent for challenge ${challengeId}: ${reason}\n`);
+    }
   }
   return { status: 200, body: recoverStartOutputSchema.parse({ challengeId }) };
 }

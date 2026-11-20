@@ -143,6 +143,19 @@ describe('POST /api/recover/start (O-05: proof of possession of the number)', ()
     expect(sendCode).not.toHaveBeenCalled();
   });
 
+  it('answers the same when the code channel fails (no enumeration), logging without the number', async () => {
+    const log = vi.spyOn(process.stderr, 'write').mockImplementation(() => true);
+    const { d } = recoveryDeps({
+      proof: { sendCode: () => Promise.reject(new Error('whatsapp send failed (500)')) },
+    });
+    const res = await handleRecoverStart(d, { phone: '677123456' }, '198.51.100.7');
+    expect(res.status).toBe(200);
+    expect(recoverStartOutputSchema.parse(res.body)).toEqual({ challengeId: CHALLENGE });
+    expect(log).toHaveBeenCalledTimes(1);
+    expect(JSON.stringify(log.mock.calls)).not.toMatch(/677123456|123456/);
+    log.mockRestore();
+  });
+
   it('limits to 3 per hour per number, keyed by hash only (INV-03)', async () => {
     const { d, rateLimit, keys } = recoveryDeps();
     await handleRecoverStart(d, { phone: '677123456' }, '198.51.100.7');
