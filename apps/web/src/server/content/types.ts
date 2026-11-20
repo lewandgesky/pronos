@@ -52,4 +52,6 @@ export interface ContentRepository {
   /** Published tips of one section, newest first. Callers must check access first (INV-02). */
   listPublishedTips(slug: string, limit: number): Promise<TipRow[]>;
   listActivePlans(): Promise<PlanRow[]>;
+  /** settings.content_version: bumped by every publication or cancellation (§6.8, M2). */
+  getContentVersion(): Promise<number>;
 }

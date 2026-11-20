@@ -4,11 +4,12 @@ Spécification : [docs/BLUEPRINT.md](docs/BLUEPRINT.md). Règles pour agents : [
 
 ## État
 
-| Milestone           | État                                                         |
-| ------------------- | ------------------------------------------------------------ |
-| M0 Fondations       | Commité sur main ; CI à confirmer sur GitHub                 |
-| M1 Lecture publique | Branche m1-public-reading ; e2e et Lighthouse verts en local |
-| M2 à M9             | À faire                                                      |
+| Milestone           | État                                                                   |
+| ------------------- | ---------------------------------------------------------------------- |
+| M0 Fondations       | Commité sur main ; CI à confirmer sur GitHub                           |
+| M1 Lecture publique | Branche m1-public-reading ; e2e et Lighthouse verts en local           |
+| M2 Admin et tips    | Branche m2-admin-tips ; SQL et unitaires verts, auth réelle à vérifier |
+| M3 à M9             | À faire                                                                |
 
 ## Démarrer
 
@@ -24,12 +25,20 @@ corepack pnpm db:test
 
 ## Arborescence
 
-- `packages/shared` : schémas zod, types, interface `PaymentProvider`, validation d'environnement
+- `packages/shared` : schémas zod (contenu public et admin), i18n, formats, `PaymentProvider`
+- `packages/ui` : design tokens relevés sur les captures, icônes SVG, carte de tip partagée
 - `packages/config` : tsconfig de base
-- `relay/` : service de paiement (squelette M0 : `/healthz`, `MockPaymentProvider`, logger expurgé)
-- `supabase/migrations` : schéma complet du §6 avec RLS forcée partout
-- `supabase/tests` : pgTAP (T-03 verrouillage, règles de schéma)
 - `apps/web` : PWA Next.js (hubs, sections, offres, réglages, service worker)
-- `packages/ui` : design tokens relevés sur les captures et icônes SVG
+- `apps/admin` : espace admin Next.js (connexion + TOTP, pronostics, saisie en lot)
+- `relay/` : service de paiement (squelette M0 : `/healthz`, `MockPaymentProvider`, logger expurgé)
+- `supabase/migrations` : schéma du §6, RLS forcée, cycle de vie des tips, fonctions `admin_*`
+- `supabase/tests` : pgTAP (verrouillage, règles, tips, résultats, audit, cron)
 
-Sans Docker, l'app tourne sur un contenu en mémoire : créer `apps/web/.env.local` avec `CONTENT_SOURCE=memory`.
+## Sans Docker (aperçu local)
+
+- Web : `apps/web/.env.local` avec `CONTENT_SOURCE=memory`, puis build et start.
+- Admin : `apps/admin/.env.development.local` avec `ADMIN_DEV_MODE=super_admin` (ou `editor`,
+  `support`), puis `corepack pnpm --filter @pronostics/admin dev`. Admin fictif et base en mémoire,
+  refusés hors `next dev`. La vraie connexion et les vraies règles se testent avec Supabase.
+
+Premier super admin : [docs/runbooks/create-super-admin.md](docs/runbooks/create-super-admin.md).

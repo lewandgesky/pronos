@@ -143,6 +143,16 @@ export class SupabaseContentRepository implements ContentRepository {
     return z.array(tipSchema).parse(data);
   }
 
+  async getContentVersion(): Promise<number> {
+    const { data, error } = await this.#db
+      .from('settings')
+      .select('value')
+      .eq('key', 'content_version')
+      .single();
+    if (error) throw new ContentQueryError('getContentVersion');
+    return z.object({ value: z.number().int().nonnegative() }).parse(data).value;
+  }
+
   async listActivePlans(): Promise<PlanRow[]> {
     const { data, error } = await this.#db
       .from('plans')

@@ -1,16 +1,18 @@
 -- Development data only. Never real VIP content (INV-02).
 -- Production reference data (plans, settings, sections) lives in migrations, not here.
 -- Kickoffs are relative to now() so the demo always shows upcoming matches.
+-- Tips follow the real lifecycle: inserted as drafts, legs added, then published (INV-06 forbids
+-- adding legs to a published tip).
 
 -- Free demo tips -------------------------------------------------------------------------------
 insert into tips (id, section_slug, status, published_at, confidence, analysis, created_by) values
-  ('00000000-0000-4000-8000-00000000f001', 'favorite-tips',       'published', now() - interval '2 hours', 4,
+  ('00000000-0000-4000-8000-00000000f001', 'favorite-tips',       'draft', null, 4,
    'Demo: home side unbeaten in five.', '00000000-0000-4000-8000-000000000000'),
-  ('00000000-0000-4000-8000-00000000f002', 'football-tips',       'published', now() - interval '3 hours', 3,
+  ('00000000-0000-4000-8000-00000000f002', 'football-tips',       'draft', null, 3,
    'Demo: both teams score often.',     '00000000-0000-4000-8000-000000000000'),
-  ('00000000-0000-4000-8000-00000000f003', 'favorite-combo-tips', 'published', now() - interval '1 hour',  3,
+  ('00000000-0000-4000-8000-00000000f003', 'favorite-combo-tips', 'draft', null,  3,
    'Demo accumulator.',                 '00000000-0000-4000-8000-000000000000'),
-  ('00000000-0000-4000-8000-00000000f004', 'basketball-tips',     'published', now() - interval '4 hours', 2,
+  ('00000000-0000-4000-8000-00000000f004', 'basketball-tips',     'draft', null, 2,
    null,                                '00000000-0000-4000-8000-000000000000')
 on conflict (id) do nothing;
 
@@ -26,9 +28,9 @@ on conflict (tip_id, position) do nothing;
 -- CANARY_VIP_7f3a must never appear in a build artifact, served HTML or public cache. These tips
 -- are only ever served after a server-side access check (M4).
 insert into tips (id, section_slug, status, published_at, confidence, analysis, created_by) values
-  ('00000000-0000-4000-8000-00000000c0de', 'special-vip', 'published', now(), 3,
+  ('00000000-0000-4000-8000-00000000c0de', 'special-vip', 'draft', null, 3,
    'CANARY_VIP_7f3a fake VIP analysis for leak detection', '00000000-0000-4000-8000-000000000000'),
-  ('00000000-0000-4000-8000-00000000c0df', 'odds-50-vip', 'published', now(), 2,
+  ('00000000-0000-4000-8000-00000000c0df', 'odds-50-vip', 'draft', null, 2,
    'CANARY_VIP_7f3a fake VIP accumulator', '00000000-0000-4000-8000-000000000000')
 on conflict (id) do nothing;
 
@@ -40,3 +42,16 @@ insert into tip_legs (tip_id, position, sport, competition, home, away, kickoff_
   ('00000000-0000-4000-8000-00000000c0df', 2, 'football', 'Canary League', 'Canary Three', 'Canary Four',
    now() + interval '1 day 2 hours', 'correct_score', 'CANARY_VIP_7f3a 1-0', 6.500)
 on conflict (tip_id, position) do nothing;
+
+-- Publish every demo tip now that its legs exist ---------------------------------------------------
+update tips set status = 'published', published_at = now() - case id
+    when '00000000-0000-4000-8000-00000000f001' then interval '2 hours'
+    when '00000000-0000-4000-8000-00000000f002' then interval '3 hours'
+    when '00000000-0000-4000-8000-00000000f003' then interval '1 hour'
+    when '00000000-0000-4000-8000-00000000f004' then interval '4 hours'
+    else interval '0'
+  end
+where status = 'draft'
+  and id in ('00000000-0000-4000-8000-00000000f001', '00000000-0000-4000-8000-00000000f002',
+             '00000000-0000-4000-8000-00000000f003', '00000000-0000-4000-8000-00000000f004',
+             '00000000-0000-4000-8000-00000000c0de', '00000000-0000-4000-8000-00000000c0df');

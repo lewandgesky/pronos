@@ -1,6 +1,7 @@
 import { createClient } from '@supabase/supabase-js';
 import { unstable_cache } from 'next/cache';
 import { getWebEnv } from '../env.ts';
+import { tipsCacheKey } from './cache-key.ts';
 import { loadDevFixture, MemoryContentRepository } from './memory-repository.ts';
 import { SupabaseContentRepository } from './supabase-repository.ts';
 import type { ContentRepository } from './types.ts';
@@ -42,13 +43,17 @@ function withCache(repo: ContentRepository): ContentRepository {
       revalidate: REVALIDATE_SECONDS,
       tags: [CONTENT_TAGS.plans],
     }),
+    getContentVersion: () => repo.getContentVersion(),
     listPublishedTips: async (slug, limit) => {
       const section = await repo.getActiveSection(slug);
       // Defence in depth: only free sections may ever be cached.
       if (section?.tier !== 'free') return repo.listPublishedTips(slug, limit);
+      // The key includes content_version: a publication or cancellation in the admin (M2)
+      // makes the next read miss the cache at once, without any call from the database.
+      const version = await repo.getContentVersion();
       return unstable_cache(
         () => repo.listPublishedTips(slug, limit),
-        ['tips', slug, String(limit)],
+        tipsCacheKey(slug, limit, version),
         {
           revalidate: REVALIDATE_SECONDS,
           tags: [CONTENT_TAGS.tips(slug)],

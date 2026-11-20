@@ -4,9 +4,19 @@ import {
   type Locale,
   type ResultStatus,
   type TipDto,
+  type TranslateFn,
 } from '@pronostics/shared';
-import { Icon } from '@pronostics/ui';
-import type { Translate } from '../i18n/messages.ts';
+import en from '../messages/tip.en.json' with { type: 'json' };
+import fr from '../messages/tip.fr.json' with { type: 'json' };
+import { Icon } from './icons.tsx';
+
+/**
+ * Tip card shared by the web app (subscriber view) and the admin preview, so the editor sees
+ * exactly what the subscriber will see (M2). Its messages ship with it.
+ */
+export type TipMessageKey = keyof typeof fr;
+export const TIP_MESSAGES: Record<Locale, Record<TipMessageKey, string>> = { fr, en };
+type T = TranslateFn<TipMessageKey>;
 
 const RESULT_ICON: Record<ResultStatus, string> = {
   won: 'check',
@@ -16,7 +26,7 @@ const RESULT_ICON: Record<ResultStatus, string> = {
 };
 
 /** §11: a result is never carried by colour alone: icon + text. */
-export function ResultBadge({ result, t }: { result: ResultStatus; t: Translate }) {
+export function ResultBadge({ result, t }: { result: ResultStatus; t: T }) {
   return (
     <span className={`result result--${result}`}>
       <Icon name={RESULT_ICON[result]} />
@@ -25,7 +35,7 @@ export function ResultBadge({ result, t }: { result: ResultStatus; t: Translate 
   );
 }
 
-export function TipCard({ tip, t, locale }: { tip: TipDto; t: Translate; locale: Locale }) {
+export function TipCard({ tip, t, locale }: { tip: TipDto; t: T; locale: Locale }) {
   return (
     <article className="panel tip">
       <ul className="tip__legs">

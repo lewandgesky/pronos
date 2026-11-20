@@ -50,3 +50,33 @@ export function formatOdds(value: number, locale: Locale = DEFAULT_LOCALE): stri
     maximumFractionDigits: 2,
   }).format(value);
 }
+
+/**
+ * Admin date inputs (<input type="datetime-local">) are typed in Douala time (ADR-07). Africa/Douala
+ * is UTC+1 all year (no daylight saving), so the conversion is a fixed offset.
+ */
+const DOUALA_OFFSET = '+01:00';
+const LOCAL_INPUT = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/;
+
+export function doualaInputToIso(value: string): string | null {
+  if (!LOCAL_INPUT.test(value)) return null;
+  const date = new Date(`${value}:00${DOUALA_OFFSET}`);
+  return Number.isNaN(date.getTime()) ? null : date.toISOString();
+}
+
+const inputFormatter = new Intl.DateTimeFormat('en-CA', {
+  timeZone: DISPLAY_TIME_ZONE,
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+  hour: '2-digit',
+  minute: '2-digit',
+  hourCycle: 'h23',
+});
+
+export function isoToDoualaInput(iso: string): string {
+  const parts = Object.fromEntries(
+    inputFormatter.formatToParts(new Date(iso)).map((p) => [p.type, p.value]),
+  );
+  return `${parts['year'] ?? ''}-${parts['month'] ?? ''}-${parts['day'] ?? ''}T${parts['hour'] ?? ''}:${parts['minute'] ?? ''}`;
+}

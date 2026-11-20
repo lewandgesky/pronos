@@ -20,6 +20,13 @@ sql_paths = ["./seed.sql"]
 [auth]
 enabled = true
 site_url = "http://localhost:3001"
+# Only admins have Supabase Auth accounts, created by the bootstrap script or by an admin (M2).
+enable_signup = false
+
+# §10: admin session of 8 hours, sign-out after 30 minutes of inactivity (also enforced by the app).
+[auth.sessions]
+timebox = "8h"
+inactivity_timeout = "30m"
 
 [auth.mfa]
 max_enrolled_factors = 10

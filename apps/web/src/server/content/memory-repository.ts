@@ -122,6 +122,10 @@ export class MemoryContentRepository implements ContentRepository {
     return Promise.resolve(rows);
   }
 
+  getContentVersion(): Promise<number> {
+    return Promise.resolve(0);
+  }
+
   listActivePlans(): Promise<PlanRow[]> {
     return Promise.resolve([...this.#fixture.plans].sort((a, b) => a.priceXaf - b.priceXaf));
   }

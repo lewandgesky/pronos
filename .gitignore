@@ -16,3 +16,7 @@ apps/web/test-results/
 apps/web/playwright-report/
 apps/web/.lighthouseci/
 apps/web/public/sw.js
+apps/admin/.next/
+apps/admin/next-env.d.ts
+apps/admin/tsconfig.tsbuildinfo
+apps/web/.next-verify/

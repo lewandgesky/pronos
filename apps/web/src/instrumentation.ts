@@ -1,7 +1,15 @@
-/** Runs once when the server starts: refuse to boot with an invalid environment (ADR-13). */
+/**
+ * Runs once when the server starts: refuse to boot with an invalid environment (ADR-13, §5).
+ * Next only logs errors thrown here and keeps serving, so the process exits explicitly.
+ * Only variable names are printed, never values (INV-09).
+ */
 export async function register(): Promise<void> {
-  if (process.env.NEXT_RUNTIME === 'nodejs') {
-    const { getWebEnv } = await import('./server/env.ts');
+  if (process.env.NEXT_RUNTIME !== 'nodejs') return;
+  const { getWebEnv } = await import('./server/env.ts');
+  try {
     getWebEnv();
+  } catch (error) {
+    process.stderr.write(`web: refusing to start: ${(error as Error).message}\n`);
+    process.exit(1);
   }
 }

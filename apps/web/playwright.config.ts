@@ -26,6 +26,9 @@ export default defineConfig({
     url: baseURL,
     reuseExistingServer: !process.env.CI,
     timeout: 60_000,
-    env: { CONTENT_SOURCE: process.env.CONTENT_SOURCE ?? 'memory' },
+    env: {
+      CONTENT_SOURCE: process.env.CONTENT_SOURCE ?? 'memory',
+      ...(process.env.NEXT_DIST_DIR ? { NEXT_DIST_DIR: process.env.NEXT_DIST_DIR } : {}),
+    },
   },
 });

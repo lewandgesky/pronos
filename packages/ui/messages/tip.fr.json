@@ -1,0 +1,22 @@
+{
+  "tips.totalOdds": "Cote totale",
+  "tips.odds": "Cote",
+  "tips.pickLabel": "{market} :",
+  "tips.confidence": "Confiance : {value}/5",
+  "tips.match": "{home} – {away}",
+  "tips.score": "Score : {score}",
+  "result.pending": "En attente",
+  "result.won": "Gagné",
+  "result.lost": "Perdu",
+  "result.void": "Annulé",
+  "market.1x2": "1X2",
+  "market.double_chance": "Double chance",
+  "market.over_under": "Plus/Moins",
+  "market.btts": "Les deux équipes marquent",
+  "market.correct_score": "Score exact",
+  "market.htft": "Mi-temps/Fin",
+  "market.handicap": "Handicap",
+  "market.other": "Autre",
+  "sport.football": "Football",
+  "sport.basketball": "Basket"
+}

@@ -1,10 +1,9 @@
-import { Icon } from '@pronostics/ui';
+import { Icon, TipCard } from '@pronostics/ui';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { AppShell } from '../../../components/app-shell.tsx';
 import { PaywallPreview } from '../../../components/paywall-preview.tsx';
-import { TipCard } from '../../../components/tip-card.tsx';
 import { getTranslator } from '../../../i18n/server.ts';
 import { getContentRepository } from '../../../server/content/index.ts';
 import { getSectionContent } from '../../../server/content/service.ts';

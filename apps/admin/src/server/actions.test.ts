@@ -1,0 +1,264 @@
+import { apiErrorSchema, type AdminRole } from '@pronostics/shared';
+import { describe, expect, it, vi } from 'vitest';
+import { ACTIONS, runAction, type ActionName } from './actions.ts';
+import { INACTIVITY_LIMIT_MS, SESSION_MAX_AGE_MS } from './guard.ts';
+import { AdminDbError, type AdminDb, type AdminSession, type AuthPort } from './ports.ts';
+
+const NOW = Date.parse('2026-11-20T12:00:00Z');
+const USER = '00000000-0000-4000-a000-000000000001';
+const TIP = '00000000-0000-4000-8000-0000000000aa';
+const KICKOFF = '2026-11-21T18:00:00Z';
+
+const tipInput = {
+  section: 'football-tips',
+  confidence: 3,
+  analysis: 'Demo',
+  legs: [
+    {
+      sport: 'football',
+      competition: 'League',
+      home: 'A',
+      away: 'B',
+      kickoffAt: KICKOFF,
+      market: '1x2',
+      pick: '1',
+      odds: 1.8,
+    },
+  ],
+};
+
+/** A valid input for every action, so authorization is tested on well-formed requests. */
+const VALID_INPUT: Record<ActionName, unknown> = {
+  listSections: {},
+  listTips: {},
+  createTip: tipInput,
+  createTipsBulk: { tips: [tipInput, tipInput] },
+  updateDraftTip: { ...tipInput, id: TIP },
+  deleteDraftTip: { id: TIP },
+  duplicateTip: { id: TIP },
+  scheduleTip: { id: TIP, publishAt: '2026-11-21T10:00:00Z' },
+  unscheduleTip: { id: TIP },
+  publishTip: { id: TIP },
+  cancelTip: { id: TIP, reason: 'Match postponed' },
+  updateTipAnalysis: { id: TIP, analysis: 'New' },
+  listPayments: {},
+  listSubscribers: {},
+  banSubscriber: {},
+  getSettings: {},
+};
+
+function fakeDb(role: AdminRole | null): AdminDb {
+  return {
+    getAdminRole: vi.fn(() => Promise.resolve(role)),
+    listSections: vi.fn(() => Promise.resolve([])),
+    listTips: vi.fn(() => Promise.resolve([])),
+    createTip: vi.fn(() => Promise.resolve(TIP)),
+    createTipsBulk: vi.fn(() => Promise.resolve([TIP, TIP])),
+    updateDraftTip: vi.fn(() => Promise.resolve()),
+    deleteDraftTip: vi.fn(() => Promise.resolve()),
+    duplicateTip: vi.fn(() => Promise.resolve(TIP)),
+    scheduleTip: vi.fn(() => Promise.resolve()),
+    unscheduleTip: vi.fn(() => Promise.resolve()),
+    publishTip: vi.fn(() => Promise.resolve(7)),
+    cancelTip: vi.fn(() => Promise.resolve()),
+    updateTipAnalysis: vi.fn(() => Promise.resolve()),
+  };
+}
+
+function session(overrides: Partial<AdminSession> = {}): AuthPort {
+  return {
+    getSession: () =>
+      Promise.resolve({
+        userId: USER,
+        aal: 'aal2',
+        authenticatedAt: NOW - 60_000,
+        lastActivityAt: NOW - 60_000,
+        ...overrides,
+      }),
+  };
+}
+const anonymous: AuthPort = { getSession: () => Promise.resolve(null) };
+
+function run(name: ActionName, auth: AuthPort, db: AdminDb, input = VALID_INPUT[name]) {
+  return runAction(name, input, { auth, db, ip: '198.51.100.7', now: () => NOW });
+}
+
+const NAMES = Object.keys(ACTIONS) as ActionName[];
+
+/** §8.3 role table, written independently from the implementation on purpose. */
+const EXPECTED_ROLES: Record<ActionName, AdminRole[]> = {
+  listSections: ['super_admin', 'editor'],
+  listTips: ['super_admin', 'editor'],
+  createTip: ['super_admin', 'editor'],
+  createTipsBulk: ['super_admin', 'editor'],
+  updateDraftTip: ['super_admin', 'editor'],
+  deleteDraftTip: ['super_admin', 'editor'],
+  duplicateTip: ['super_admin', 'editor'],
+  scheduleTip: ['super_admin', 'editor'],
+  unscheduleTip: ['super_admin', 'editor'],
+  publishTip: ['super_admin', 'editor'],
+  cancelTip: ['super_admin', 'editor'],
+  updateTipAnalysis: ['super_admin', 'editor'],
+  listPayments: ['super_admin', 'support'],
+  listSubscribers: ['super_admin', 'support'],
+  banSubscriber: ['super_admin'],
+  getSettings: ['super_admin'],
+};
+
+describe('authorization of every admin action (one test per route, §8)', () => {
+  it('covers every registered action', () => {
+    expect(NAMES.sort()).toEqual((Object.keys(EXPECTED_ROLES) as ActionName[]).sort());
+  });
+
+  for (const name of NAMES) {
+    describe(name, () => {
+      it('401 without a session', async () => {
+        const db = fakeDb('super_admin');
+        const res = await run(name, anonymous, db);
+        expect(res.status).toBe(401);
+        expect(apiErrorSchema.parse(res.body).error.code).toBe('unauthenticated');
+      });
+
+      it('T-13: refused without MFA (aal1), even for a super admin', async () => {
+        const res = await run(name, session({ aal: 'aal1' }), fakeDb('super_admin'));
+        expect(res.status).toBe(403);
+        expect(apiErrorSchema.parse(res.body).error.code).toBe('mfa_required');
+      });
+
+      it('403 for a signed-in user who is not an admin', async () => {
+        const res = await run(name, session(), fakeDb(null));
+        expect(res.status).toBe(403);
+      });
+
+      for (const role of ['super_admin', 'editor', 'support'] as const) {
+        const allowed = EXPECTED_ROLES[name].includes(role);
+        it(`${role}: ${allowed ? 'allowed' : '403'}`, async () => {
+          const res = await run(name, session(), fakeDb(role));
+          if (allowed) {
+            expect(res.status).not.toBe(401);
+            expect(res.status).not.toBe(403);
+          } else {
+            expect(res.status).toBe(403);
+            expect(apiErrorSchema.parse(res.body).error.code).toBe('forbidden');
+          }
+        });
+      }
+    });
+  }
+});
+
+describe('T-12: role boundaries', () => {
+  it.each(['listPayments', 'listSubscribers', 'getSettings'] as const)(
+    'an editor gets 403 on %s',
+    async (name) => {
+      expect((await run(name, session(), fakeDb('editor'))).status).toBe(403);
+    },
+  );
+
+  it('support cannot ban', async () => {
+    expect((await run('banSubscriber', session(), fakeDb('support'))).status).toBe(403);
+  });
+
+  it('support cannot publish a tip', async () => {
+    const publishTip = vi.fn(() => Promise.resolve(1));
+    const db = { ...fakeDb('support'), publishTip };
+    expect((await run('publishTip', session(), db)).status).toBe(403);
+    expect(publishTip).not.toHaveBeenCalled();
+  });
+});
+
+describe('session limits (§10)', () => {
+  it('a session older than 8 hours is refused', async () => {
+    const res = await run(
+      'listTips',
+      session({ authenticatedAt: NOW - SESSION_MAX_AGE_MS - 1 }),
+      fakeDb('super_admin'),
+    );
+    expect(res.status).toBe(401);
+    expect(apiErrorSchema.parse(res.body).error.code).toBe('session_expired');
+  });
+
+  it('30 minutes of inactivity sign the admin out', async () => {
+    const res = await run(
+      'listTips',
+      session({ lastActivityAt: NOW - INACTIVITY_LIMIT_MS - 1 }),
+      fakeDb('super_admin'),
+    );
+    expect(res.status).toBe(401);
+    expect(apiErrorSchema.parse(res.body).error.code).toBe('session_expired');
+  });
+});
+
+describe('input and output validation (zod, §8)', () => {
+  it('rejects invalid input with 400 before touching the database', async () => {
+    const createTip = vi.fn(() => Promise.resolve(TIP));
+    const db = { ...fakeDb('editor'), createTip };
+    const res = await run('createTip', session(), db, { ...tipInput, section: 'Bad Slug!' });
+    expect(res.status).toBe(400);
+    expect(createTip).not.toHaveBeenCalled();
+  });
+
+  it('rejects odds that are not above 1', async () => {
+    const db = fakeDb('editor');
+    const leg = { ...tipInput.legs[0], odds: 1 };
+    const res = await run('createTip', session(), db, { ...tipInput, legs: [leg] });
+    expect(res.status).toBe(400);
+  });
+
+  it('passes the verified caller (actor, aal2, ip) to the database', async () => {
+    const publishTip = vi.fn(() => Promise.resolve(7));
+    const db = { ...fakeDb('editor'), publishTip };
+    const res = await run('publishTip', session(), db, { id: TIP, force: true });
+    expect(res).toEqual({ status: 200, body: { contentVersion: 7 } });
+    expect(publishTip).toHaveBeenCalledWith(
+      { actor: USER, aal: 'aal2', ip: '198.51.100.7' },
+      TIP,
+      true,
+    );
+  });
+
+  it('refuses a database answer that does not match the output schema', async () => {
+    const db = fakeDb('editor');
+    db.createTip = vi.fn(() => Promise.resolve('not-a-uuid'));
+    const res = await run('createTip', session(), db);
+    expect(res.status).toBe(500);
+  });
+});
+
+describe('database errors', () => {
+  it('maps a business error to 422 with its stable code', async () => {
+    const db = fakeDb('editor');
+    db.publishTip = vi.fn(() => Promise.reject(new AdminDbError('P0001', 'kickoff_too_soon')));
+    const res = await run('publishTip', session(), db);
+    expect(res.status).toBe(422);
+    expect(apiErrorSchema.parse(res.body).error.code).toBe('kickoff_too_soon');
+  });
+
+  it('maps a database authorization refusal to 403', async () => {
+    const db = fakeDb('editor');
+    db.createTip = vi.fn(() => Promise.reject(new AdminDbError('42501', 'forbidden')));
+    expect((await run('createTip', session(), db)).status).toBe(403);
+  });
+
+  it('hides unexpected errors behind a generic 500 (no internal message)', async () => {
+    const db = fakeDb('editor');
+    db.listTips = vi.fn(() => Promise.reject(new Error('relation "secret_table" does not exist')));
+    const res = await run('listTips', session(), db);
+    expect(res.status).toBe(500);
+    expect(JSON.stringify(res.body)).not.toContain('secret_table');
+  });
+
+  it('never forwards an unknown P0001 message as an error code', async () => {
+    const db = fakeDb('editor');
+    db.publishTip = vi.fn(() => Promise.reject(new AdminDbError('P0001', 'something internal')));
+    const res = await run('publishTip', session(), db);
+    expect(res.status).toBe(500);
+  });
+});
+
+describe('modules of later milestones', () => {
+  it('answer 501 once authorized, without inventing behaviour', async () => {
+    const res = await run('banSubscriber', session(), fakeDb('super_admin'));
+    expect(res.status).toBe(501);
+  });
+});

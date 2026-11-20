@@ -67,6 +67,7 @@ describe('GET /api/tips?section= (§8.1)', () => {
       listActiveSections: () => repo.listActiveSections(),
       getActiveSection: (slug) => repo.getActiveSection(slug),
       listActivePlans: () => repo.listActivePlans(),
+      getContentVersion: () => repo.getContentVersion(),
       listPublishedTips: (slug) => {
         throw new Error(`VIP tips read for ${slug}`);
       },
@@ -94,5 +95,13 @@ describe('GET /api/tips?section= (§8.1)', () => {
   it('rejects a missing section parameter', async () => {
     const res = await handleTipsRequest(repo, new URL('http://localhost/api/tips'), 'fr');
     expect(res.status).toBe(400);
+  });
+});
+
+describe('tips cache key (M2: invalidation by content_version)', () => {
+  it('changes when content_version changes, so a publication is visible at once', async () => {
+    const { tipsCacheKey } = await import('./cache-key.ts');
+    expect(tipsCacheKey('football-tips', 50, 3)).not.toEqual(tipsCacheKey('football-tips', 50, 4));
+    expect(tipsCacheKey('football-tips', 50, 3)).toEqual(tipsCacheKey('football-tips', 50, 3));
   });
 });

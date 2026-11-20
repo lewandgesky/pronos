@@ -1,0 +1,304 @@
+@import '@pronostics/ui/tokens.css';
+
+/* Admin, mobile-first (M2: publish a tip from a phone in under 30 seconds). */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-family);
+  color: var(--color-text);
+  background: var(--color-tab-inactive);
+}
+
+a {
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-vip);
+  outline-offset: 2px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.admin-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px var(--page-gutter);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+}
+
+.admin-header__title {
+  margin: 0;
+  font-size: var(--font-size-card);
+  font-weight: 800;
+}
+
+.admin-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.admin-main {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: var(--card-gap) var(--page-gutter) 48px;
+  display: grid;
+  gap: var(--card-gap);
+}
+
+.panel {
+  background: var(--color-surface);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  padding: 14px 16px;
+}
+
+.page-title {
+  margin: 0;
+  font-size: var(--font-size-title);
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--touch-target);
+  padding: 0 16px;
+  border: 0;
+  border-radius: var(--radius-tab);
+  background: var(--color-tab-active);
+  color: var(--color-tab-active-text);
+  font: inherit;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.button--ghost {
+  background: var(--color-tab-inactive);
+  color: var(--color-text);
+}
+
+.button--danger {
+  background: var(--color-lost);
+  color: var(--color-tab-active-text);
+}
+
+.button[disabled] {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.field {
+  display: grid;
+  gap: 4px;
+  font-size: var(--font-size-small);
+  font-weight: 600;
+}
+
+.field input,
+.field select,
+.field textarea {
+  min-height: var(--touch-target);
+  padding: 8px 10px;
+  border: 1px solid var(--color-text-muted);
+  border-radius: 8px;
+  font: inherit;
+  font-weight: 400;
+  background: var(--color-surface);
+}
+
+.field textarea {
+  min-height: 96px;
+}
+
+.grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.stack {
+  display: grid;
+  gap: 12px;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--touch-target);
+}
+
+.alert {
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--color-surface);
+  border-left: 4px solid var(--color-lost);
+}
+
+.notice {
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--color-surface);
+  border-left: 4px solid var(--color-won);
+}
+
+.badge {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: var(--font-size-small);
+  font-weight: 700;
+  background: var(--color-tab-inactive);
+}
+
+.badge--published {
+  background: var(--color-won);
+  color: var(--color-tab-active-text);
+}
+
+.badge--scheduled {
+  background: var(--color-vip);
+}
+
+.badge--cancelled {
+  background: var(--color-lost);
+  color: var(--color-tab-active-text);
+}
+
+.filters {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+}
+
+.muted {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-small);
+}
+
+.leg {
+  border: 1px solid var(--color-divider);
+  border-radius: 8px;
+  padding: 10px;
+}
+
+.preview {
+  background: var(--pitch-grass-dark);
+  border-radius: var(--radius-card);
+  padding: 12px;
+}
+
+/* Tip card shared with the web app (packages/ui) */
+.tip {
+  display: grid;
+  gap: 10px;
+}
+
+.tip__legs {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tip__leg {
+  display: grid;
+  gap: 2px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--color-divider);
+}
+
+.tip__leg:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.tip__meta {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-small);
+}
+
+.tip__match {
+  font-weight: 700;
+}
+
+.tip__pick,
+.tip__footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.tip__footer {
+  font-size: var(--font-size-small);
+  align-items: center;
+}
+
+.tip__analysis {
+  margin: 0;
+  font-size: var(--font-size-small);
+  white-space: pre-line;
+}
+
+.result {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 700;
+}
+
+.result--won {
+  color: var(--color-won);
+}
+
+.result--lost {
+  color: var(--color-lost);
+}
+
+.result--void {
+  color: var(--color-void);
+}
+
+.result--pending {
+  color: var(--color-pending);
+}
+
+@media (min-width: 720px) {
+  .editor {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: var(--card-gap);
+    align-items: start;
+  }
+}

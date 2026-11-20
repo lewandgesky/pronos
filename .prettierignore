@@ -9,3 +9,6 @@ apps/web/test-results/
 apps/web/playwright-report/
 apps/web/dev-fixtures/
 apps/web/next-env.d.ts
+apps/admin/.next/
+apps/admin/next-env.d.ts
+apps/web/.next-verify/

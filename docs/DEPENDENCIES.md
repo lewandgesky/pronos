@@ -25,6 +25,15 @@ Chaque dépendance a une justification écrite. Versions verrouillées par `pnpm
 
 Choix validés le 2026-11-19 : i18n maison (pas de `next-intl`), icônes SVG maison (pas de `lucide-react`).
 
+## Ajoutées en M2 (apps/admin)
+
+| Paquet | Où | Pourquoi |
+|---|---|---|
+| `next`, `react`, `react-dom`, `@supabase/supabase-js`, `zod` | admin | Mêmes justifications que pour web (BFF admin, §8.3) |
+| `@supabase/ssr` | admin | Session Supabase Auth en cookies httpOnly côté serveur, rafraîchie par le proxy Next (validé le 2026-11-20) |
+
+Aucune bibliothèque d'UI ni d'authentification supplémentaire : l'aperçu réutilise `TipCard` de `packages/ui`.
+
 ## Volontairement absent
 
 - **Pas de `tsx`/`ts-node`** : Node 24 exécute le TypeScript « effaçable » nativement.

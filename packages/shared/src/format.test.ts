@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { formatKickoff, formatOdds, formatXaf, totalOdds } from './format.ts';
+import {
+  doualaInputToIso,
+  formatKickoff,
+  formatOdds,
+  formatXaf,
+  isoToDoualaInput,
+  totalOdds,
+} from './format.ts';
 
 const NBSP = ' ';
 
@@ -60,5 +67,20 @@ describe('totalOdds and formatOdds', () => {
   it('formats odds with two decimals', () => {
     expect(formatOdds(5.55, 'fr')).toBe('5,55');
     expect(formatOdds(2, 'en')).toBe('2.00');
+  });
+});
+
+describe('Douala date inputs (ADR-07, admin forms)', () => {
+  it('reads a datetime-local value as Douala time', () => {
+    expect(doualaInputToIso('2026-11-21T18:00')).toBe('2026-11-21T17:00:00.000Z');
+  });
+
+  it('round-trips through the input format', () => {
+    expect(isoToDoualaInput('2026-11-21T17:00:00.000Z')).toBe('2026-11-21T18:00');
+    expect(isoToDoualaInput('2026-11-21T23:30:00Z')).toBe('2026-11-22T00:30');
+  });
+
+  it.each(['', '2026-11-21', '21/11/2026 18:00', '2026-13-40T99:99'])('rejects %j', (value) => {
+    expect(doualaInputToIso(value)).toBeNull();
   });
 });
