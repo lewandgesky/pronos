@@ -16,6 +16,7 @@ function tip(id: string, kickoffsAgoHours: number[], extra: Partial<AdminTip> = 
     analysis: null,
     result: 'pending',
     cancelledReason: null,
+    notifyOnPublish: false,
     legs: kickoffsAgoHours.map((h, i) => ({
       sport: 'football',
       competition: 'L',

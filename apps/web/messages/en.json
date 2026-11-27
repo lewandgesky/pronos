@@ -107,5 +107,19 @@
   "section.tabs": "Today or old tips",
   "section.today": "Today tips",
   "section.old": "Old tips",
-  "tips.emptyOld": "No old tips in this section yet."
+  "tips.emptyOld": "No old tips in this section yet.",
+  "push.title": "Notifications",
+  "push.explain": "Get an alert for every new tip and a reminder before your VIP access ends.",
+  "push.enable": "Turn on notifications",
+  "push.disable": "Turn off on this device",
+  "push.on": "Notifications are on for this device.",
+  "push.denied": "Notifications are blocked for this site. Allow them in the browser settings, then come back here.",
+  "push.unsupported": "This browser does not support notifications. Try Chrome.",
+  "push.unavailable": "Notifications are not available yet.",
+  "push.sessionRequired": "Notifications are for subscribers on a signed-in device.",
+  "push.seeOffers": "See the offers",
+  "push.error": "Notifications could not be turned on. Try again.",
+  "push.ios.step1": "On iPhone, tap the Share button in Safari.",
+  "push.ios.step2": "Choose “Add to Home Screen”, then “Add”.",
+  "push.ios.step3": "Open the app from its new icon and come back here to turn notifications on."
 }

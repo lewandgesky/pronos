@@ -42,6 +42,15 @@ const VALID_INPUT: Record<ActionName, unknown> = {
   cancelTip: { id: TIP, reason: 'Match postponed' },
   updateTipAnalysis: { id: TIP, analysis: 'New' },
   listTipsToSettle: {},
+  listNotifications: {},
+  createNotification: {
+    title: { fr: 'Info', en: 'News' },
+    body: { fr: 'Bonjour', en: 'Hello' },
+    audience: 'vip',
+    scheduledAt: null,
+    url: '/vip',
+  },
+  setTipNotify: { id: TIP, notify: true },
   settleLeg: { id: TIP, position: 1, result: 'won', finalScore: '2-1', reason: null },
   listReferralCodes: {},
   createReferralCode: {
@@ -84,6 +93,9 @@ function fakeDb(role: AdminRole | null): AdminDb {
     cancelTip: vi.fn(() => Promise.resolve()),
     updateTipAnalysis: vi.fn(() => Promise.resolve()),
     listTipsToSettle: vi.fn(() => Promise.resolve([])),
+    listNotifications: vi.fn(() => Promise.resolve([])),
+    createNotification: vi.fn(() => Promise.resolve(TIP)),
+    setTipNotify: vi.fn(() => Promise.resolve()),
     settleLeg: vi.fn(() => Promise.resolve('won' as const)),
     listReferralCodes: vi.fn(() => Promise.resolve([])),
     createReferralCode: vi.fn(() => Promise.resolve('CREA25')),
@@ -130,6 +142,9 @@ const EXPECTED_ROLES: Record<ActionName, AdminRole[]> = {
   cancelTip: ['super_admin', 'editor'],
   updateTipAnalysis: ['super_admin', 'editor'],
   listTipsToSettle: ['super_admin', 'editor'],
+  listNotifications: ['super_admin', 'editor'],
+  createNotification: ['super_admin', 'editor'],
+  setTipNotify: ['super_admin', 'editor'],
   settleLeg: ['super_admin', 'editor'],
   listReferralCodes: ['super_admin'],
   createReferralCode: ['super_admin'],
@@ -384,5 +399,30 @@ describe('settlement (M6)', () => {
       expect(res.status).toBe(422);
       expect(apiErrorSchema.parse(res.body).error.code).toBe(code);
     }
+  });
+});
+
+describe('notifications (M7)', () => {
+  const runNotify = (db: AdminDb, input: unknown) =>
+    runAction('createNotification', input, { auth: session(), db, ip: null, now: () => NOW });
+
+  it('T-12: an editor can send, a support cannot', async () => {
+    expect((await runNotify(fakeDb('editor'), VALID_INPUT.createNotification)).status).toBe(200);
+    const res = await runNotify(fakeDb('support'), VALID_INPUT.createNotification);
+    expect(res.status).toBe(403);
+  });
+
+  it('rejects a reminder audience, a missing language or an external link before the database', async () => {
+    const createNotification = vi.fn(() => Promise.resolve(TIP));
+    const db = { ...fakeDb('editor'), createNotification };
+    const base = VALID_INPUT.createNotification as Record<string, unknown>;
+    for (const input of [
+      { ...base, audience: 'expiring_d0' },
+      { ...base, title: { fr: 'Info' } },
+      { ...base, url: 'https://evil.example' },
+    ]) {
+      expect((await runNotify(db, input)).status).toBe(400);
+    }
+    expect(createNotification).not.toHaveBeenCalled();
   });
 });

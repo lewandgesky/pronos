@@ -107,5 +107,19 @@
   "section.tabs": "Pronostics du jour ou anciens",
   "section.today": "Pronos du jour",
   "section.old": "Anciens pronos",
-  "tips.emptyOld": "Pas encore d'anciens pronos dans cette section."
+  "tips.emptyOld": "Pas encore d'anciens pronos dans cette section.",
+  "push.title": "Notifications",
+  "push.explain": "Recevez une alerte à chaque nouveau prono et un rappel avant la fin de votre accès VIP.",
+  "push.enable": "Activer les notifications",
+  "push.disable": "Désactiver sur cet appareil",
+  "push.on": "Les notifications sont activées sur cet appareil.",
+  "push.denied": "Les notifications sont bloquées pour ce site. Autorisez-les dans les réglages du navigateur, puis revenez ici.",
+  "push.unsupported": "Ce navigateur ne permet pas les notifications. Essayez avec Chrome.",
+  "push.unavailable": "Les notifications ne sont pas encore disponibles.",
+  "push.sessionRequired": "Les notifications sont réservées aux abonnés sur un appareil connecté.",
+  "push.seeOffers": "Voir les offres",
+  "push.error": "Impossible d’activer les notifications. Réessayez.",
+  "push.ios.step1": "Sur iPhone, touchez le bouton Partager de Safari.",
+  "push.ios.step2": "Choisissez « Sur l’écran d’accueil », puis « Ajouter ».",
+  "push.ios.step3": "Ouvrez l’app depuis sa nouvelle icône et revenez ici pour activer les notifications."
 }

@@ -4,16 +4,17 @@ Spécification : [docs/BLUEPRINT.md](docs/BLUEPRINT.md). Règles pour agents : [
 
 ## État
 
-| Milestone           | État                                                                                                    |
-| ------------------- | ------------------------------------------------------------------------------------------------------- |
-| M0 Fondations       | Commité sur main ; CI à confirmer sur GitHub                                                            |
-| M1 Lecture publique | Branche m1-public-reading ; e2e et Lighthouse verts en local                                            |
-| M2 Admin et tips    | Branche m2-admin-tips ; SQL et unitaires verts, auth réelle à vérifier                                  |
-| M3 Paiement         | Branche m3-payment ; SQL, unitaires et relais verts, parcours complet à vérifier avec Docker            |
-| M4 Accès VIP        | Branche m4-vip-access ; sessions, appareils, filigrane, récupération par WhatsApp (compte Meta à créer) |
-| M5 Parrainage       | Branche m5-referral ; T-10 et T-01 complet verts (SQL local), lien /c/CODE, admin codes et versements   |
-| M6 Résultats        | Branche m6-results ; T-08 et track record verts (SQL local), écran À régler, page Nos résultats         |
-| M7 à M9             | À faire                                                                                                 |
+| Milestone           | État                                                                                                      |
+| ------------------- | --------------------------------------------------------------------------------------------------------- |
+| M0 Fondations       | Commité sur main ; CI à confirmer sur GitHub                                                              |
+| M1 Lecture publique | Branche m1-public-reading ; e2e et Lighthouse verts en local                                              |
+| M2 Admin et tips    | Branche m2-admin-tips ; SQL et unitaires verts, auth réelle à vérifier                                    |
+| M3 Paiement         | Branche m3-payment ; SQL, unitaires et relais verts, parcours complet à vérifier avec Docker              |
+| M4 Accès VIP        | Branche m4-vip-access ; sessions, appareils, filigrane, récupération par WhatsApp (compte Meta à créer)   |
+| M5 Parrainage       | Branche m5-referral ; T-10 et T-01 complet verts (SQL local), lien /c/CODE, admin codes et versements     |
+| M6 Résultats        | Branche m6-results ; T-08 et track record verts (SQL local), écran À régler, page Nos résultats           |
+| M7 Notifications    | Branche m7-notifications ; SQL et unitaires verts ; push à tester sur Android (docs/runbooks/web-push.md) |
+| M8 et M9            | À faire                                                                                                   |
 
 ## Démarrer
 

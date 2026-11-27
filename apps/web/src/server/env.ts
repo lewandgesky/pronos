@@ -28,6 +28,21 @@ export const webEnvSchema = z
       .regex(/^[a-z0-9-]{1,16}$/)
       .optional(),
     WATERMARK_SECRET: secretSchema.optional(),
+    // M7 Web Push (VAPID, RFC 8292). Public key: 65-byte P-256 point, private: 32 bytes, both
+    // base64url (scripts/generate-vapid-keys.mjs). PUSH_DISPATCH_SECRET guards the cron call.
+    VAPID_PUBLIC_KEY: z
+      .string()
+      .regex(/^[A-Za-z0-9_-]{87}$/)
+      .optional(),
+    VAPID_PRIVATE_KEY: z
+      .string()
+      .regex(/^[A-Za-z0-9_-]{43}$/)
+      .optional(),
+    VAPID_SUBJECT: z
+      .string()
+      .regex(/^(mailto:|https:\/\/)\S+$/)
+      .optional(),
+    PUSH_DISPATCH_SECRET: secretSchema.optional(),
     RECOVERY_PROOF: z.enum(['none', 'dev', 'whatsapp']).default('none'),
     WHATSAPP_PHONE_NUMBER_ID: z
       .string()
@@ -64,6 +79,13 @@ export const webEnvSchema = z
       require('WHATSAPP_ACCESS_TOKEN');
       require('WHATSAPP_PHONE_NUMBER_ID');
       require('WHATSAPP_TEMPLATE_NAME');
+    }
+    // Web Push is optional (off until VAPID keys exist), but all-or-nothing once configured.
+    if (env.VAPID_PUBLIC_KEY || env.VAPID_PRIVATE_KEY || env.PUSH_DISPATCH_SECRET) {
+      require('VAPID_PUBLIC_KEY');
+      require('VAPID_PRIVATE_KEY');
+      require('VAPID_SUBJECT');
+      require('PUSH_DISPATCH_SECRET');
     }
     if (Boolean(env.JWT_PREVIOUS_SECRET) !== Boolean(env.JWT_PREVIOUS_KID)) {
       ctx.addIssue({

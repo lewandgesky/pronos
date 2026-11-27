@@ -11,11 +11,13 @@ interface Props {
   id: string;
   status: TipStatus;
   analysis: string | null;
+  /** M7: "notify on publication" box (draft and scheduled tips only). */
+  notifyOnPublish: boolean;
   messages: Messages;
 }
 
 /** Status-dependent actions on one tip (§7.5 transitions). The database re-checks everything. */
-export function TipActions({ id, status, analysis, messages }: Props) {
+export function TipActions({ id, status, analysis, notifyOnPublish, messages }: Props) {
   const t = createTranslator(messages);
   const router = useRouter();
   const [pending, startTransition] = useTransition();
@@ -40,6 +42,19 @@ export function TipActions({ id, status, analysis, messages }: Props) {
 
   return (
     <div className="stack">
+      {status === 'draft' || status === 'scheduled' ? (
+        <label className="row">
+          <input
+            type="checkbox"
+            checked={notifyOnPublish}
+            disabled={pending}
+            onChange={(e) => {
+              run('setTipNotify', { id, notify: e.target.checked });
+            }}
+          />
+          {t('action.notifyOnPublish')}
+        </label>
+      ) : null}
       <div className="row">
         {status === 'draft' || status === 'scheduled' ? (
           <Link className="button button--ghost" href={`/tips/${id}/edit`}>

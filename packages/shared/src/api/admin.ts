@@ -76,6 +76,8 @@ export const adminTipSchema = z.object({
   analysis: z.string().nullable(),
   result: resultStatusSchema,
   cancelledReason: z.string().nullable(),
+  /** M7: send a "new tip" notification when this tip is published. */
+  notifyOnPublish: z.boolean().default(false),
   legs: z.array(adminLegSchema),
 });
 export type AdminTip = z.infer<typeof adminTipSchema>;

@@ -2,6 +2,8 @@ import { randomUUID } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type {
+  AdminNotification,
+  CreateNotificationInput,
   AdminRole,
   AdminSection,
   AdminTip,
@@ -126,10 +128,43 @@ export class MemoryAdminDb implements AdminDb {
         analysis: null,
         result: 'pending',
         cancelledReason: null,
+        notifyOnPublish: false,
         legs: d.legs,
         createdAt: now - d.hoursAgo * HOUR,
       });
     }
+  }
+
+  readonly #notifications: AdminNotification[] = [];
+
+  listNotifications(): Promise<AdminNotification[]> {
+    return Promise.resolve([...this.#notifications].reverse());
+  }
+
+  /** Dev stand-in: queued only (nothing is sent without VAPID keys and a real database). */
+  createNotification(_c: Caller, input: CreateNotificationInput): Promise<string> {
+    if (input.scheduledAt && Date.parse(input.scheduledAt) < Date.now() - 60_000)
+      fail('scheduled_in_past');
+    const id = randomUUID();
+    this.#notifications.push({
+      id,
+      kind: 'broadcast',
+      title: input.title,
+      body: input.body,
+      audience: input.audience,
+      url: input.url,
+      scheduledAt: input.scheduledAt ?? new Date().toISOString(),
+      sentAt: null,
+      delivery: null,
+    });
+    return Promise.resolve(id);
+  }
+
+  setTipNotify(_c: Caller, id: string, notify: boolean): Promise<void> {
+    const tip = this.#tip(id);
+    if (tip.status !== 'draft' && tip.status !== 'scheduled') fail('not_editable');
+    tip.notifyOnPublish = notify;
+    return Promise.resolve();
   }
 
   listTipsToSettle(): Promise<AdminTip[]> {
@@ -185,6 +220,7 @@ export class MemoryAdminDb implements AdminDb {
       analysis: tip.analysis?.trim() || null,
       result: 'pending' as const,
       cancelledReason: null,
+      notifyOnPublish: false,
       legs: tip.legs.map((l) => ({ ...l, result: 'pending' as const, finalScore: null })),
       createdAt: Date.now(),
     };

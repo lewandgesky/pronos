@@ -19,6 +19,7 @@ const READ_ONLY: ReadonlySet<ActionName> = new Set([
   'listSections',
   'listTips',
   'listTipsToSettle',
+  'listNotifications',
   'listReferralCodes',
   'listCommissions',
   'listPayouts',
@@ -33,6 +34,7 @@ export async function callAdmin(name: string, input: unknown): Promise<AdminCall
     if (!READ_ONLY.has(parsedName.data)) {
       revalidatePath('/tips');
       revalidatePath('/settle');
+      revalidatePath('/notifications');
       revalidatePath('/codes');
       revalidatePath('/payouts');
     }

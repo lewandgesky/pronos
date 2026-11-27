@@ -29,6 +29,10 @@ import {
   phoneIdentity,
   REFERRAL_ERROR_CODES,
   SETTLE_ERROR_CODES,
+  NOTIFICATION_ERROR_CODES,
+  createNotificationInputSchema,
+  listNotificationsOutputSchema,
+  setTipNotifyInputSchema,
   settleLegInputSchema,
   settleLegOutputSchema,
   updateReferralCodeInputSchema,
@@ -179,6 +183,29 @@ export const ACTIONS = {
     run: async (db, caller, input) => ({ ticketResult: await db.settleLeg(caller, input) }),
   }),
 
+  // Notifications (M7, §8.3: super_admin, editor) --------------------------------------------
+  listNotifications: action({
+    module: 'notifications',
+    input: emptyInputSchema,
+    output: listNotificationsOutputSchema,
+    run: async (db, caller) => ({ notifications: await db.listNotifications(caller) }),
+  }),
+  createNotification: action({
+    module: 'notifications',
+    input: createNotificationInputSchema,
+    output: idOutputSchema,
+    run: async (db, caller, input) => ({ id: await db.createNotification(caller, input) }),
+  }),
+  setTipNotify: action({
+    module: 'tips',
+    input: setTipNotifyInputSchema,
+    output: okOutputSchema,
+    run: async (db, caller, input) => {
+      await db.setTipNotify(caller, input.id, input.notify);
+      return ok;
+    },
+  }),
+
   // Referral codes, commissions and payouts (M5, §8.3: super_admin) ---------------------------
   listReferralCodes: action({
     module: 'promoCodes',
@@ -280,6 +307,7 @@ const KNOWN_CODES: ReadonlySet<string> = new Set([
   ...TIP_ERROR_CODES,
   ...REFERRAL_ERROR_CODES,
   ...SETTLE_ERROR_CODES,
+  ...NOTIFICATION_ERROR_CODES,
 ]);
 
 function failure(status: number, code: string): ActionResult {

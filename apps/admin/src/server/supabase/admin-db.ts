@@ -14,6 +14,8 @@ import {
   type AdminSection,
   type AdminTip,
   type ReferralRates,
+  type AdminNotification,
+  type CreateNotificationInput,
   type ResultStatus,
   type SettleLegInput,
   type TipInput,
@@ -46,6 +48,7 @@ const tipRowSchema = z
     analysis: z.string().nullable(),
     result: resultStatusSchema,
     cancelled_reason: z.string().nullable(),
+    notify_on_publish: z.boolean(),
     tip_legs: z.array(
       z.object({
         position: z.number().int(),
@@ -72,6 +75,7 @@ const tipRowSchema = z
     analysis: r.analysis,
     result: r.result,
     cancelledReason: r.cancelled_reason,
+    notifyOnPublish: r.notify_on_publish,
     legs: [...r.tip_legs]
       .sort((a, b) => a.position - b.position)
       .map((l) => ({
@@ -184,7 +188,7 @@ export class SupabaseAdminDb implements AdminDb {
     let query = this.#db
       .from('tips')
       .select(
-        'id, section_slug, status, publish_at, published_at, confidence, analysis, result, cancelled_reason, ' +
+        'id, section_slug, status, publish_at, published_at, confidence, analysis, result, cancelled_reason, notify_on_publish, ' +
           'tip_legs (position, sport, competition, home, away, kickoff_at, market, pick, odds, result, final_score)',
       )
       .order('created_at', { ascending: false })
@@ -199,7 +203,7 @@ export class SupabaseAdminDb implements AdminDb {
     const { data, error } = await this.#db
       .from('tips')
       .select(
-        'id, section_slug, status, publish_at, published_at, confidence, analysis, result, cancelled_reason, ' +
+        'id, section_slug, status, publish_at, published_at, confidence, analysis, result, cancelled_reason, notify_on_publish, ' +
           'tip_legs (position, sport, competition, home, away, kickoff_at, market, pick, odds, result, final_score)',
       )
       .eq('status', 'published')
@@ -221,6 +225,54 @@ export class SupabaseAdminDb implements AdminDb {
         p_reason: input.reason,
       }),
     );
+  }
+
+  async listNotifications(c: Caller): Promise<AdminNotification[]> {
+    const rows = z
+      .array(
+        z.object({
+          id: z.string(),
+          kind: z.enum(['new_tip', 'expiry_reminder', 'broadcast']),
+          title: z.object({ fr: z.string(), en: z.string() }),
+          body: z.object({ fr: z.string(), en: z.string() }),
+          audience: z.string(),
+          url: z.string(),
+          scheduled_at: iso.nullable(),
+          sent_at: iso.nullable(),
+          delivery: z
+            .object({ sent: z.number().int(), failed: z.number().int(), purged: z.number().int() })
+            .nullable(),
+        }),
+      )
+      .parse(await this.#rpc('fn_admin_list_notifications', { p_actor: c.actor, p_aal: c.aal }));
+    return rows.map((r) => ({
+      id: r.id,
+      kind: r.kind,
+      title: r.title,
+      body: r.body,
+      audience: r.audience,
+      url: r.url,
+      scheduledAt: r.scheduled_at,
+      sentAt: r.sent_at,
+      delivery: r.delivery,
+    }));
+  }
+
+  async createNotification(c: Caller, input: CreateNotificationInput): Promise<string> {
+    return z.string().parse(
+      await this.#rpc('admin_create_notification', {
+        ...callerArgs(c),
+        p_title: input.title,
+        p_body: input.body,
+        p_audience: input.audience,
+        p_scheduled_at: input.scheduledAt,
+        p_url: input.url,
+      }),
+    );
+  }
+
+  async setTipNotify(c: Caller, id: string, notify: boolean): Promise<void> {
+    await this.#rpc('admin_set_tip_notify', { ...callerArgs(c), p_tip: id, p_notify: notify });
   }
 
   async createTip(c: Caller, tip: TipInput): Promise<string> {

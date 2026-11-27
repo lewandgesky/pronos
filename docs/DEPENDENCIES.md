@@ -58,3 +58,9 @@ File d'attente et correspondance référence/commande du relais : `node:sqlite`,
 ## M4
 
 Aucune dépendance ajoutée : les JWT de session sont signés et vérifiés avec Web Crypto (HS256), sans `jose`.
+
+## M7
+
+Aucune dépendance ajoutée : le chiffrement des messages Web Push (RFC 8291, aes128gcm) et la
+signature VAPID (RFC 8292, ES256) sont faits avec Web Crypto, sans `web-push`. Le chiffrement
+reproduit octet par octet l'exemple de l'annexe A de la RFC 8291 (`apps/web/src/server/push/webpush.test.ts`).

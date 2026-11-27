@@ -96,6 +96,7 @@ export default async function TipsPage({ searchParams }: Props) {
               id={tip.id}
               status={tip.status}
               analysis={tip.analysis}
+              notifyOnPublish={tip.notifyOnPublish}
               messages={ADMIN_MESSAGES[locale]}
             />
           </section>

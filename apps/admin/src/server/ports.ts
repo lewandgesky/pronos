@@ -1,4 +1,6 @@
 import type {
+  AdminNotification,
+  CreateNotificationInput,
   AdminCommission,
   AdminPayout,
   AdminReferralCode,
@@ -67,6 +69,11 @@ export interface AdminDb {
   /** Published tickets whose result is still pending, oldest kickoff first. */
   listTipsToSettle(): Promise<AdminTip[]>;
   settleLeg(caller: Caller, input: SettleLegInput): Promise<ResultStatus>;
+
+  // Notifications (M7, §8.3: super_admin, editor).
+  listNotifications(caller: Caller): Promise<AdminNotification[]>;
+  createNotification(caller: Caller, input: CreateNotificationInput): Promise<string>;
+  setTipNotify(caller: Caller, id: string, notify: boolean): Promise<void>;
 
   // Referral (M5). Reads take the caller too: the SQL functions re-check the role.
   listReferralCodes(caller: Caller): Promise<AdminReferralCode[]>;
