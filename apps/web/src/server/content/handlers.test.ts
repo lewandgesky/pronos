@@ -3,9 +3,11 @@ import {
   lockedResponseSchema,
   sectionsResponseSchema,
   tipsResponseSchema,
+  successRate,
+  trackRecordSchema,
 } from '@pronostics/shared';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { handleSectionsRequest, handleTipsRequest } from './handlers.ts';
+import { handleSectionsRequest, handleTipsRequest, handleTrackRecordRequest } from './handlers.ts';
 import { loadDevFixture, MemoryContentRepository } from './memory-repository.ts';
 import type { ContentRepository } from './types.ts';
 
@@ -27,7 +29,7 @@ describe('GET /api/sections (§8.1)', () => {
     const body = sectionsResponseSchema.parse(res.body);
     expect(body.sections.map((s) => s.slug)).not.toContain('vip-extra-1');
     expect(body.sections.find((s) => s.slug === 'favorite-tips')?.title).toBe('Favorite Tips');
-    expect(body.sections).toHaveLength(16);
+    expect(body.sections).toHaveLength(17);
   });
 
   it('marks every VIP section as locked and every free section as unlocked (no sessions in M1)', async () => {
@@ -68,6 +70,7 @@ describe('GET /api/tips?section= (§8.1)', () => {
       getActiveSection: (slug) => repo.getActiveSection(slug),
       listActivePlans: () => repo.listActivePlans(),
       getContentVersion: () => repo.getContentVersion(),
+      getTrackRecord: () => repo.getTrackRecord(),
       listPublishedTips: (slug) => {
         throw new Error(`VIP tips read for ${slug}`);
       },
@@ -142,5 +145,34 @@ describe('VIP access (M4, INV-15, T-04, T-19)', () => {
     const body = sectionsResponseSchema.parse(res.body);
     expect(body.sections.every((s) => !s.locked)).toBe(true);
     expect(res.headers['cache-control']).toBe('private, no-store');
+  });
+});
+
+describe('GET /api/track-record (§8.1, M6)', () => {
+  const NOW = Date.parse('2026-11-27T12:00:00Z');
+
+  it('rates won / (won + lost) per period, void and pending excluded, cached 5 minutes', async () => {
+    const res = await handleTrackRecordRequest(
+      new MemoryContentRepository(loadDevFixture(), () => NOW),
+    );
+    expect(res.status).toBe(200);
+    expect(res.headers['cache-control']).toBe('public, s-maxage=300, stale-while-revalidate=600');
+    const body = trackRecordSchema.parse(res.body);
+    // Fixture: won 30 h, won 54 h, lost 78 h, void 100 h, won 240 h ago.
+    expect(body.d7).toEqual({ settled: 3, won: 2, rate: 66.7 });
+    expect(body.d30).toEqual({ settled: 4, won: 3, rate: 75 });
+    expect(body.recent.map((r) => r.result)).toEqual(['won', 'won', 'lost', 'void', 'won']);
+  });
+
+  it('INV-02: exposes no team, pick, analysis nor canary', async () => {
+    const res = await handleTrackRecordRequest(repo);
+    const text = JSON.stringify(res.body);
+    expect(text).not.toContain(CANARY);
+    expect(text).not.toMatch(/Demo United|Home win|analysis|pick/);
+  });
+
+  it('a rate is null while nothing is settled', () => {
+    expect(successRate(0, 0)).toBeNull();
+    expect(successRate(2, 3)).toBe(66.7);
   });
 });

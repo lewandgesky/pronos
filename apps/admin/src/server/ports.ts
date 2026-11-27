@@ -6,6 +6,8 @@ import type {
   AdminSection,
   AdminTip,
   ReferralRates,
+  ResultStatus,
+  SettleLegInput,
   TipInput,
   TipStatus,
 } from '@pronostics/shared';
@@ -60,6 +62,11 @@ export interface AdminDb {
   publishTip(caller: Caller, id: string, force: boolean): Promise<number>;
   cancelTip(caller: Caller, id: string, reason: string): Promise<void>;
   updateTipAnalysis(caller: Caller, id: string, analysis: string | null): Promise<void>;
+
+  // Results (M6, §7.5).
+  /** Published tickets whose result is still pending, oldest kickoff first. */
+  listTipsToSettle(): Promise<AdminTip[]>;
+  settleLeg(caller: Caller, input: SettleLegInput): Promise<ResultStatus>;
 
   // Referral (M5). Reads take the caller too: the SQL functions re-check the role.
   listReferralCodes(caller: Caller): Promise<AdminReferralCode[]>;

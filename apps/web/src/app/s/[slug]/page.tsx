@@ -1,9 +1,11 @@
+import { TRACK_RECORD_SLUG } from '@pronostics/shared';
 import { Icon, TipCard } from '@pronostics/ui';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { AppShell } from '../../../components/app-shell.tsx';
 import { PaywallPreview } from '../../../components/paywall-preview.tsx';
+import { TrackRecordView } from '../../../components/track-record-view.tsx';
 import { getTranslator } from '../../../i18n/server.ts';
 import { getContentRepository } from '../../../server/content/index.ts';
 import { getSectionContent } from '../../../server/content/service.ts';
@@ -37,7 +39,23 @@ export default async function SectionPage({ params }: Props) {
     <AppShell t={t} active={section.tier}>
       <h1 className="page-title">{section.title}</h1>
 
-      {content.kind === 'page' ? (
+      {content.kind === 'page' && section.slug === TRACK_RECORD_SLUG ? (
+        <TrackRecordView
+          record={await getContentRepository().getTrackRecord()}
+          titles={
+            new Map(
+              (await getContentRepository().listActiveSections()).map((s) => [
+                s.slug,
+                s.title[locale],
+              ]),
+            )
+          }
+          t={t}
+          locale={locale}
+        />
+      ) : null}
+
+      {content.kind === 'page' && section.slug !== TRACK_RECORD_SLUG ? (
         <div className="panel">
           <p>{t('legal.pending')}</p>
         </div>

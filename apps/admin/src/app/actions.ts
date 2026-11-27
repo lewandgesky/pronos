@@ -18,6 +18,7 @@ const actionNameSchema = z.enum(Object.keys(ACTIONS) as [ActionName, ...ActionNa
 const READ_ONLY: ReadonlySet<ActionName> = new Set([
   'listSections',
   'listTips',
+  'listTipsToSettle',
   'listReferralCodes',
   'listCommissions',
   'listPayouts',
@@ -31,6 +32,7 @@ export async function callAdmin(name: string, input: unknown): Promise<AdminCall
   if (res.status === 200) {
     if (!READ_ONLY.has(parsedName.data)) {
       revalidatePath('/tips');
+      revalidatePath('/settle');
       revalidatePath('/codes');
       revalidatePath('/payouts');
     }

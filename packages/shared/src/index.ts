@@ -12,3 +12,4 @@ export * from './api/payments.ts';
 export * from './api/session.ts';
 export * from './referral.ts';
 export * from './api/referrals.ts';
+export * from './api/track-record.ts';

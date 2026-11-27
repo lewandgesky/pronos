@@ -110,3 +110,27 @@ export const TIP_ERROR_CODES = [
   'tip_immutable',
 ] as const;
 export type TipErrorCode = (typeof TIP_ERROR_CODES)[number];
+
+/** M6 §7.5: settle one match (won, lost, void) after kickoff; a correction needs a reason. */
+export const settleLegInputSchema = z.object({
+  id: z.uuid(),
+  position: z.number().int().min(1).max(20),
+  result: z.enum(['won', 'lost', 'void']),
+  finalScore: z
+    .string()
+    .trim()
+    .regex(/^\d{1,3}-\d{1,3}$/)
+    .nullable(),
+  reason: z.string().trim().min(3).max(300).nullable(),
+});
+export type SettleLegInput = z.infer<typeof settleLegInputSchema>;
+export const settleLegOutputSchema = z.object({ ticketResult: resultStatusSchema });
+
+/** Stable P0001 codes of admin_settle_leg (reason_required is shared with the tip codes). */
+export const SETTLE_ERROR_CODES = [
+  'not_settleable',
+  'leg_not_found',
+  'kickoff_not_passed',
+  'invalid_result',
+  'invalid_score',
+] as const;

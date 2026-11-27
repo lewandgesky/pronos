@@ -41,6 +41,8 @@ const VALID_INPUT: Record<ActionName, unknown> = {
   publishTip: { id: TIP },
   cancelTip: { id: TIP, reason: 'Match postponed' },
   updateTipAnalysis: { id: TIP, analysis: 'New' },
+  listTipsToSettle: {},
+  settleLeg: { id: TIP, position: 1, result: 'won', finalScore: '2-1', reason: null },
   listReferralCodes: {},
   createReferralCode: {
     code: 'crea25',
@@ -81,6 +83,8 @@ function fakeDb(role: AdminRole | null): AdminDb {
     publishTip: vi.fn(() => Promise.resolve(7)),
     cancelTip: vi.fn(() => Promise.resolve()),
     updateTipAnalysis: vi.fn(() => Promise.resolve()),
+    listTipsToSettle: vi.fn(() => Promise.resolve([])),
+    settleLeg: vi.fn(() => Promise.resolve('won' as const)),
     listReferralCodes: vi.fn(() => Promise.resolve([])),
     createReferralCode: vi.fn(() => Promise.resolve('CREA25')),
     updateReferralCode: vi.fn(() => Promise.resolve()),
@@ -125,6 +129,8 @@ const EXPECTED_ROLES: Record<ActionName, AdminRole[]> = {
   publishTip: ['super_admin', 'editor'],
   cancelTip: ['super_admin', 'editor'],
   updateTipAnalysis: ['super_admin', 'editor'],
+  listTipsToSettle: ['super_admin', 'editor'],
+  settleLeg: ['super_admin', 'editor'],
   listReferralCodes: ['super_admin'],
   createReferralCode: ['super_admin'],
   updateReferralCode: ['super_admin'],
@@ -355,5 +361,28 @@ describe('referral codes and payouts (M5)', () => {
     const res = await runWith('createPayout', db, { code: 'CREA25' }, null);
     expect(res.status).toBe(422);
     expect(apiErrorSchema.parse(res.body).error.code).toBe('below_min_payout');
+  });
+});
+
+describe('settlement (M6)', () => {
+  const runSettle = (db: AdminDb, input: unknown) =>
+    runAction('settleLeg', input, { auth: session(), db, ip: null, now: () => NOW });
+
+  it('rejects a malformed score or a pending result before the database', async () => {
+    const settleLeg = vi.fn(() => Promise.resolve('won' as const));
+    const db = { ...fakeDb('editor'), settleLeg };
+    const base = VALID_INPUT.settleLeg as object;
+    expect((await runSettle(db, { ...base, finalScore: '2:1' })).status).toBe(400);
+    expect((await runSettle(db, { ...base, result: 'pending' })).status).toBe(400);
+    expect(settleLeg).not.toHaveBeenCalled();
+  });
+
+  it('maps kickoff_not_passed and reason_required to 422', async () => {
+    for (const code of ['kickoff_not_passed', 'reason_required']) {
+      const settleLeg = vi.fn(() => Promise.reject(new AdminDbError('P0001', code)));
+      const res = await runSettle({ ...fakeDb('editor'), settleLeg }, VALID_INPUT.settleLeg);
+      expect(res.status).toBe(422);
+      expect(apiErrorSchema.parse(res.body).error.code).toBe(code);
+    }
   });
 });

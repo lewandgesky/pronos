@@ -6,6 +6,7 @@ import { TipActions } from '../../components/tip-actions.tsx';
 import { ADMIN_MESSAGES } from '../../i18n/messages.ts';
 import { getTranslator } from '../../i18n/server.ts';
 import { toPreview } from '../../lib/preview.ts';
+import { settlementQueue } from '../../lib/settle.ts';
 import { loadAdmin } from '../../server/load.ts';
 
 interface Props {
@@ -19,10 +20,15 @@ export default async function TipsPage({ searchParams }: Props) {
   const parsed = tipStatusSchema.safeParse((await searchParams).status);
   const status = parsed.success ? parsed.data : undefined;
 
-  const [tipsRes, sectionsRes] = await Promise.all([
+  const [tipsRes, sectionsRes, toSettleRes] = await Promise.all([
     loadAdmin('listTips', status ? { status } : {}),
     loadAdmin('listSections', {}),
+    loadAdmin('listTipsToSettle', {}),
   ]);
+  // M6: reminder for tickets with a match unsettled more than 24 h after kickoff.
+  const overdue = toSettleRes
+    ? settlementQueue(toSettleRes.tips, Date.now()).filter((e) => e.overdue).length
+    : 0;
   if (!tipsRes || !sectionsRes) {
     return (
       <AdminShell t={t}>
@@ -35,6 +41,12 @@ export default async function TipsPage({ searchParams }: Props) {
   return (
     <AdminShell t={t}>
       <h1 className="page-title">{t('tips.title')}</h1>
+      {overdue > 0 ? (
+        <p className="alert" role="status">
+          {t('settle.reminder', { count: String(overdue) })}{' '}
+          <Link href="/settle">{t('settle.reminderLink')}</Link>
+        </p>
+      ) : null}
       <nav className="filters" aria-label={t('filter.label')}>
         {FILTERS.map((f) => (
           <Link

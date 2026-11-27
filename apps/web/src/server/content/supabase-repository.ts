@@ -1,5 +1,11 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { marketSchema, planCodeSchema, resultStatusSchema } from '@pronostics/shared';
+import {
+  marketSchema,
+  planCodeSchema,
+  resultStatusSchema,
+  trackRecordSchema,
+  type TrackRecord,
+} from '@pronostics/shared';
 import { z } from 'zod';
 import type { ContentRepository, PlanRow, SectionRow, TipRow } from './types.ts';
 
@@ -151,6 +157,20 @@ export class SupabaseContentRepository implements ContentRepository {
       .single();
     if (error) throw new ContentQueryError('getContentVersion');
     return z.object({ value: z.number().int().nonnegative() }).parse(data).value;
+  }
+
+  async getTrackRecord(): Promise<TrackRecord> {
+    const res = await this.#db.rpc('fn_track_record');
+    if (res.error) throw new ContentQueryError('getTrackRecord');
+    const raw = z
+      .object({ recent: z.array(z.object({ publishedAt: z.string() }).loose()) })
+      .loose()
+      .parse(res.data as unknown);
+    // Normalize Postgres timestamps (+00:00, microseconds) to ISO before the strict schema.
+    return trackRecordSchema.parse({
+      ...raw,
+      recent: raw.recent.map((r) => ({ ...r, publishedAt: new Date(r.publishedAt).toISOString() })),
+    });
   }
 
   async listActivePlans(): Promise<PlanRow[]> {

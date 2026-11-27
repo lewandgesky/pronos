@@ -1,8 +1,17 @@
 import { randomUUID } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import type { AdminRole, AdminSection, AdminTip, TipInput, TipStatus } from '@pronostics/shared';
+import type {
+  AdminRole,
+  AdminSection,
+  AdminTip,
+  ResultStatus,
+  SettleLegInput,
+  TipInput,
+  TipStatus,
+} from '@pronostics/shared';
 import { totalOdds } from '@pronostics/shared';
+import { ticketResult } from '../../lib/settle.ts';
 import {
   AdminDbError,
   type AdminDb,
@@ -78,6 +87,66 @@ export class MemoryAdminDb implements AdminDb {
   constructor(role: AdminRole, sections: AdminSection[] = loadSections()) {
     this.#role = role;
     this.#sections = sections;
+    this.#seedToSettle();
+  }
+
+  /** Demo rows for the "À régler" screen: published tickets whose matches have started. */
+  #seedToSettle(now: number = Date.now()) {
+    const section = this.#sections[0]?.slug;
+    if (!section) return;
+    const HOUR = 3_600_000;
+    const leg = (home: string, away: string, hoursAgo: number, pick: string) => ({
+      sport: 'football' as const,
+      competition: 'Demo League',
+      home,
+      away,
+      kickoffAt: new Date(now - hoursAgo * HOUR).toISOString(),
+      market: '1x2' as const,
+      pick,
+      odds: 1.8,
+      result: 'pending' as const,
+      finalScore: null,
+    });
+    const demo = [
+      { hoursAgo: 30, legs: [leg('Demo United', 'Old Town', 30, 'Home win')] },
+      {
+        hoursAgo: 5,
+        legs: [leg('Alpha Town', 'Beta Rovers', 3, '1X'), leg('Gamma FC', 'Delta', -2, 'Away win')],
+      },
+    ];
+    for (const d of demo) {
+      const id = randomUUID();
+      this.#tips.set(id, {
+        id,
+        section,
+        status: 'published',
+        publishAt: null,
+        publishedAt: new Date(now - (d.hoursAgo + 2) * HOUR).toISOString(),
+        confidence: 3,
+        analysis: null,
+        result: 'pending',
+        cancelledReason: null,
+        legs: d.legs,
+        createdAt: now - d.hoursAgo * HOUR,
+      });
+    }
+  }
+
+  listTipsToSettle(): Promise<AdminTip[]> {
+    return this.listTips('published').then((tips) => tips.filter((t) => t.result === 'pending'));
+  }
+
+  settleLeg(_c: Caller, input: SettleLegInput): Promise<ResultStatus> {
+    const tip = this.#tip(input.id);
+    if (tip.status !== 'published') fail('not_settleable');
+    const leg = tip.legs[input.position - 1] ?? fail('leg_not_found');
+    if (Date.parse(leg.kickoffAt) > Date.now()) fail('kickoff_not_passed');
+    if (leg.result !== 'pending' && !input.reason) fail('reason_required');
+    leg.result = input.result;
+    leg.finalScore = input.finalScore;
+    tip.result = ticketResult(tip.legs.map((l) => l.result));
+    this.#contentVersion += 1;
+    return Promise.resolve(tip.result);
   }
 
   getAdminRole(): Promise<AdminRole | null> {

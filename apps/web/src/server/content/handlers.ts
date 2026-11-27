@@ -4,6 +4,7 @@ import {
   sectionsResponseSchema,
   tipsQuerySchema,
   tipsResponseSchema,
+  trackRecordSchema,
   type Locale,
 } from '@pronostics/shared';
 import { ANONYMOUS, getSectionContent, listSections, type Viewer } from './service.ts';
@@ -41,6 +42,17 @@ export async function handleSectionsRequest(
     body: sectionsResponseSchema.parse({ sections }),
     // Personalised once sessions exist (M4): the lock flag depends on the viewer.
     headers: { 'cache-control': viewer.hasVipAccess ? NO_STORE : PUBLIC_60S, vary: 'Cookie' },
+  };
+}
+
+const PUBLIC_5MIN = 'public, s-maxage=300, stale-while-revalidate=600';
+
+/** GET /api/track-record (§8.1, M6): public, cached 5 minutes, same answer for everyone. */
+export async function handleTrackRecordRequest(repo: ContentRepository): Promise<HandlerResponse> {
+  return {
+    status: 200,
+    body: trackRecordSchema.parse(await repo.getTrackRecord()),
+    headers: { 'cache-control': PUBLIC_5MIN },
   };
 }
 

@@ -14,6 +14,8 @@ import {
   type AdminSection,
   type AdminTip,
   type ReferralRates,
+  type ResultStatus,
+  type SettleLegInput,
   type TipInput,
   type TipStatus,
 } from '@pronostics/shared';
@@ -191,6 +193,34 @@ export class SupabaseAdminDb implements AdminDb {
     const { data, error } = await query;
     if (error) throw new AdminDbError(error.code, 'list_tips_failed');
     return z.array(tipRowSchema).parse(data);
+  }
+
+  async listTipsToSettle(): Promise<AdminTip[]> {
+    const { data, error } = await this.#db
+      .from('tips')
+      .select(
+        'id, section_slug, status, publish_at, published_at, confidence, analysis, result, cancelled_reason, ' +
+          'tip_legs (position, sport, competition, home, away, kickoff_at, market, pick, odds, result, final_score)',
+      )
+      .eq('status', 'published')
+      .eq('result', 'pending')
+      .order('published_at', { ascending: true })
+      .limit(200);
+    if (error) throw new AdminDbError(error.code, 'list_to_settle_failed');
+    return z.array(tipRowSchema).parse(data);
+  }
+
+  async settleLeg(c: Caller, input: SettleLegInput): Promise<ResultStatus> {
+    return resultStatusSchema.parse(
+      await this.#rpc('admin_settle_leg', {
+        ...callerArgs(c),
+        p_tip: input.id,
+        p_position: input.position,
+        p_result: input.result,
+        p_final_score: input.finalScore,
+        p_reason: input.reason,
+      }),
+    );
   }
 
   async createTip(c: Caller, tip: TipInput): Promise<string> {

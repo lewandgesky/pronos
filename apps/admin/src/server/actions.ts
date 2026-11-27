@@ -28,6 +28,9 @@ import {
   normalizeCameroonMobile,
   phoneIdentity,
   REFERRAL_ERROR_CODES,
+  SETTLE_ERROR_CODES,
+  settleLegInputSchema,
+  settleLegOutputSchema,
   updateReferralCodeInputSchema,
 } from '@pronostics/shared';
 import { z } from 'zod';
@@ -162,6 +165,20 @@ export const ACTIONS = {
     },
   }),
 
+  // Results (M6, §7.5, §8.3: super_admin, editor) ---------------------------------------------
+  listTipsToSettle: action({
+    module: 'tips',
+    input: emptyInputSchema,
+    output: listTipsOutputSchema,
+    run: async (db) => ({ tips: await db.listTipsToSettle() }),
+  }),
+  settleLeg: action({
+    module: 'tips',
+    input: settleLegInputSchema,
+    output: settleLegOutputSchema,
+    run: async (db, caller, input) => ({ ticketResult: await db.settleLeg(caller, input) }),
+  }),
+
   // Referral codes, commissions and payouts (M5, §8.3: super_admin) ---------------------------
   listReferralCodes: action({
     module: 'promoCodes',
@@ -259,7 +276,11 @@ export interface ActionDeps {
 
 export type ActionResult = { status: number; body: unknown };
 
-const KNOWN_CODES: ReadonlySet<string> = new Set([...TIP_ERROR_CODES, ...REFERRAL_ERROR_CODES]);
+const KNOWN_CODES: ReadonlySet<string> = new Set([
+  ...TIP_ERROR_CODES,
+  ...REFERRAL_ERROR_CODES,
+  ...SETTLE_ERROR_CODES,
+]);
 
 function failure(status: number, code: string): ActionResult {
   return { status, body: apiError(code, 'Request failed') };

@@ -1,4 +1,4 @@
-import type { Market, PlanCode, ResultStatus } from '@pronostics/shared';
+import type { Market, PlanCode, ResultStatus, TrackRecord } from '@pronostics/shared';
 
 /** Rows as the BFF sees them, already validated at the database boundary (ADR-13). */
 export interface SectionRow {
@@ -54,4 +54,6 @@ export interface ContentRepository {
   listActivePlans(): Promise<PlanRow[]>;
   /** settings.content_version: bumped by every publication or cancellation (§6.8, M2). */
   getContentVersion(): Promise<number>;
+  /** fn_track_record (M6): rates and recent results, computed by the database. */
+  getTrackRecord(): Promise<TrackRecord>;
 }

@@ -91,5 +91,15 @@
   "inapp.title": "Ouvrir dans le navigateur",
   "inapp.body": "Vous êtes dans le navigateur de TikTok. Pour payer et garder votre accès VIP, ouvrez l’app dans votre navigateur.",
   "inapp.cta": "Ouvrir dans le navigateur",
-  "inapp.ios": "Si rien ne s’ouvre : touchez ··· en haut à droite, puis « Ouvrir dans le navigateur »."
+  "inapp.ios": "Si rien ne s’ouvre : touchez ··· en haut à droite, puis « Ouvrir dans le navigateur ».",
+  "record.rates": "Taux de réussite",
+  "record.d7": "7 derniers jours",
+  "record.d30": "30 derniers jours",
+  "record.all": "Depuis le début",
+  "record.none": "Pas encore de résultat",
+  "record.detail": "{won} gagnés sur {settled} réglés",
+  "record.method": "Calcul automatique : tickets gagnés ÷ tickets gagnés ou perdus. Les matchs annulés (void) et les tickets en attente ne comptent pas.",
+  "record.recent": "Derniers résultats",
+  "record.empty": "Aucun résultat réglé pour le moment.",
+  "record.line": "{date} · cote {odds} · {legs} match(s)"
 }

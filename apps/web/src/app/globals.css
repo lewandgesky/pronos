@@ -486,3 +486,53 @@ a {
   font-weight: 600;
   text-decoration: none;
 }
+
+/* M6: public track record. */
+.record-rates {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.record-rate {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  text-align: center;
+}
+.record-rate__label,
+.record-rate__detail {
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+}
+.record-rate__value {
+  font-size: 1.25rem;
+}
+.record-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.record-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--color-divider);
+}
+.record-item:last-child {
+  border-bottom: 0;
+}
+.record-item__text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.record-method {
+  margin: 0 0 8px;
+  font-size: 0.8125rem;
+  color: var(--color-text-muted);
+}

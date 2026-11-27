@@ -1,6 +1,13 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { marketSchema, planCodeSchema, resultStatusSchema } from '@pronostics/shared';
+import {
+  marketSchema,
+  planCodeSchema,
+  resultStatusSchema,
+  successRate,
+  totalOdds,
+  type TrackRecord,
+} from '@pronostics/shared';
 import { z } from 'zod';
 import type { ContentRepository, PlanRow, SectionRow, TipRow } from './types.ts';
 
@@ -124,6 +131,36 @@ export class MemoryContentRepository implements ContentRepository {
 
   getContentVersion(): Promise<number> {
     return Promise.resolve(0);
+  }
+
+  /** Demo stand-in for fn_track_record (same rules; the database is the reference). */
+  getTrackRecord(): Promise<TrackRecord> {
+    const now = this.#now();
+    const settled = this.#fixture.tips
+      .filter((t) => t.result !== 'pending')
+      .map((t) => ({ ...t, publishedAt: now - t.publishedHoursAgo * HOUR }))
+      .sort((a, b) => b.publishedAt - a.publishedAt);
+    const period = (days: number | null) => {
+      const rows = settled.filter(
+        (t) =>
+          (t.result === 'won' || t.result === 'lost') &&
+          (days === null || t.publishedAt >= now - days * 24 * HOUR),
+      );
+      const won = rows.filter((t) => t.result === 'won').length;
+      return { settled: rows.length, won, rate: successRate(won, rows.length) };
+    };
+    return Promise.resolve({
+      d7: period(7),
+      d30: period(30),
+      all: period(null),
+      recent: settled.slice(0, 20).map((t) => ({
+        publishedAt: new Date(t.publishedAt).toISOString(),
+        section: t.sectionSlug,
+        result: t.result === 'won' || t.result === 'lost' ? t.result : 'void',
+        legs: t.legs.length,
+        totalOdds: totalOdds(t.legs.map((l) => l.odds)),
+      })),
+    });
   }
 
   listActivePlans(): Promise<PlanRow[]> {

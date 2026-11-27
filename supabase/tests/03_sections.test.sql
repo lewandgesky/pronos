@@ -7,8 +7,9 @@ select plan(8);
 select results_eq(
   $$ select slug from public.sections where tier = 'free' and active order by sort_order $$,
   $$ values ('favorite-tips'), ('football-tips'), ('favorite-combo-tips'), ('odds-20-tips'),
-            ('basketball-tips'), ('over-under-tips'), ('single-match'), ('privacy-policy') $$,
-  'the 8 Free cards, in the order of the reference capture'
+            ('basketball-tips'), ('over-under-tips'), ('single-match'), ('track-record'),
+            ('privacy-policy') $$,
+  'the 8 Free cards of the reference capture, plus the track record card of M6 before Privacy'
 );
 
 select results_eq(
@@ -25,9 +26,9 @@ select results_eq(
 );
 
 select results_eq(
-  $$ select slug from public.sections where kind = 'page' $$,
-  $$ values ('privacy-policy') $$,
-  'privacy-policy is the only static page'
+  $$ select slug from public.sections where kind = 'page' order by slug $$,
+  $$ values ('privacy-policy'), ('track-record') $$,
+  'the pages: privacy-policy and the track record (M6)'
 );
 
 select results_eq(
@@ -51,8 +52,8 @@ select is_empty(
 
 select is(
   (select count(*)::int from public.sections),
-  17,
-  '17 sections in total (8 Free, 8 VIP, 1 inactive VIP)'
+  18,
+  '18 sections in total (9 Free, 8 VIP, 1 inactive VIP)'
 );
 
 select * from finish();

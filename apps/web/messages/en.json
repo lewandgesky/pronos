@@ -91,5 +91,15 @@
   "inapp.title": "Open in browser",
   "inapp.body": "You are in the TikTok browser. To pay and keep your VIP access, open the app in your browser.",
   "inapp.cta": "Open in browser",
-  "inapp.ios": "If nothing opens: tap ··· at the top right, then “Open in browser”."
+  "inapp.ios": "If nothing opens: tap ··· at the top right, then “Open in browser”.",
+  "record.rates": "Success rate",
+  "record.d7": "Last 7 days",
+  "record.d30": "Last 30 days",
+  "record.all": "All time",
+  "record.none": "No result yet",
+  "record.detail": "{won} won out of {settled} settled",
+  "record.method": "Computed automatically: tickets won ÷ tickets won or lost. Void matches and pending tickets do not count.",
+  "record.recent": "Latest results",
+  "record.empty": "No settled result yet.",
+  "record.line": "{date} · odds {odds} · {legs} match(es)"
 }

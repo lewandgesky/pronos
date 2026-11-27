@@ -4,6 +4,7 @@ import {
   LOCALE_COOKIE,
   pickLocale,
   REFERRAL_ERROR_CODES,
+  SETTLE_ERROR_CODES,
   TIP_ERROR_CODES,
   type Locale,
   type TranslateFn,
@@ -41,6 +42,7 @@ export const ERROR_CODES: readonly string[] = [
   ...GUARD_CODES,
   ...TIP_ERROR_CODES,
   ...REFERRAL_ERROR_CODES,
+  ...SETTLE_ERROR_CODES,
 ];
 
 /** Error code from the API -> translated message key (unknown codes fall back to a generic one). */

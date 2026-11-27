@@ -11,8 +11,10 @@ export const CONTENT_TAGS = {
   sections: 'sections',
   plans: 'plans',
   tips: (slug: string) => `tips:${slug}`,
+  trackRecord: 'track-record',
 };
 const REVALIDATE_SECONDS = 60;
+export const TRACK_RECORD_SECONDS = 300;
 
 function createRepository(): ContentRepository {
   const env = getWebEnv();
@@ -44,6 +46,15 @@ function withCache(repo: ContentRepository): ContentRepository {
       tags: [CONTENT_TAGS.plans],
     }),
     getContentVersion: () => repo.getContentVersion(),
+    getTrackRecord: async () => {
+      // 5 minutes (§8.1), keyed by content_version: a settlement in the admin bumps the version,
+      // so the public page shows the new result at the next request (M6).
+      const version = await repo.getContentVersion();
+      return unstable_cache(() => repo.getTrackRecord(), ['track-record', String(version)], {
+        revalidate: TRACK_RECORD_SECONDS,
+        tags: [CONTENT_TAGS.trackRecord],
+      })();
+    },
     listPublishedTips: async (slug, limit) => {
       // Server-side data cache only (never an HTTP or CDN cache: VIP answers are private,
       // no-store). For VIP sections it is filled and read only by getSectionContent AFTER the
