@@ -1,6 +1,7 @@
 import { SerwistProvider } from '@serwist/turbopack/react';
 import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
+import { OpenInBrowserBanner } from '../components/open-in-browser.tsx';
 import { getTranslator } from '../i18n/server.ts';
 import './globals.css';
 
@@ -24,10 +25,11 @@ export const viewport: Viewport = {
 };
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
-  const { locale } = await getTranslator();
+  const { locale, t } = await getTranslator();
   return (
     <html lang={locale}>
       <body>
+        <OpenInBrowserBanner t={t} />
         <SerwistProvider swUrl="/serwist/sw.js">{children}</SerwistProvider>
       </body>
     </html>

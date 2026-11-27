@@ -87,5 +87,9 @@
   "recover.error.invalid_phone": "Invalid number: enter a Cameroon mobile number (6XX XX XX XX).",
   "recover.error.rate_limited": "Too many attempts. Try again later.",
   "recover.error.recovery_unavailable": "Recovery by code is not available yet. Contact support.",
-  "recover.error.generic": "Something went wrong. Try again."
+  "recover.error.generic": "Something went wrong. Try again.",
+  "inapp.title": "Open in browser",
+  "inapp.body": "You are in the TikTok browser. To pay and keep your VIP access, open the app in your browser.",
+  "inapp.cta": "Open in browser",
+  "inapp.ios": "If nothing opens: tap ··· at the top right, then “Open in browser”."
 }

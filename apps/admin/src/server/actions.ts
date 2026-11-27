@@ -17,6 +17,18 @@ import {
   tipInputSchema,
   updateDraftTipInputSchema,
   updateTipAnalysisInputSchema,
+  codeOutputSchema,
+  createPayoutInputSchema,
+  createReferralCodeInputSchema,
+  listCommissionsInputSchema,
+  listCommissionsOutputSchema,
+  listPayoutsOutputSchema,
+  listReferralCodesOutputSchema,
+  markPayoutPaidInputSchema,
+  normalizeCameroonMobile,
+  phoneIdentity,
+  REFERRAL_ERROR_CODES,
+  updateReferralCodeInputSchema,
 } from '@pronostics/shared';
 import { z } from 'zod';
 import { guard, type AdminModule, type GuardedAdmin } from './guard.ts';
@@ -35,12 +47,20 @@ interface ActionDef<I extends z.ZodType, O extends z.ZodType> {
     caller: Caller,
     input: z.output<I>,
     admin: GuardedAdmin,
+    ctx: ActionContext,
   ) => Promise<z.input<O>>;
 }
 
 function action<I extends z.ZodType, O extends z.ZodType>(def: ActionDef<I, O>): ActionDef<I, O> {
   return def;
 }
+
+/** Server-side context of an action: the phone pepper (ADR-04) for owner numbers, if configured. */
+export interface ActionContext {
+  pepper: string | null;
+}
+
+class InvalidPhoneError extends Error {}
 
 class NotImplementedError extends Error {}
 const notYet = () => Promise.reject(new NotImplementedError());
@@ -142,6 +162,66 @@ export const ACTIONS = {
     },
   }),
 
+  // Referral codes, commissions and payouts (M5, §8.3: super_admin) ---------------------------
+  listReferralCodes: action({
+    module: 'promoCodes',
+    input: emptyInputSchema,
+    output: listReferralCodesOutputSchema,
+    run: async (db, caller) => ({ codes: await db.listReferralCodes(caller) }),
+  }),
+  createReferralCode: action({
+    module: 'promoCodes',
+    input: createReferralCodeInputSchema,
+    output: codeOutputSchema,
+    run: async (db, caller, { ownerPhone, ...input }, _admin, ctx) => {
+      let ownerPhoneHash: string | null = null;
+      if (ownerPhone !== null) {
+        const phone = normalizeCameroonMobile(ownerPhone);
+        if (!phone || !ctx.pepper) throw new InvalidPhoneError();
+        ownerPhoneHash = await phoneIdentity(phone, ctx.pepper);
+      }
+      return { code: await db.createReferralCode(caller, input, ownerPhoneHash) };
+    },
+  }),
+  updateReferralCode: action({
+    module: 'promoCodes',
+    input: updateReferralCodeInputSchema,
+    output: okOutputSchema,
+    run: async (db, caller, { code, ...input }) => {
+      await db.updateReferralCode(caller, code, input);
+      return ok;
+    },
+  }),
+  listCommissions: action({
+    module: 'commissions',
+    input: listCommissionsInputSchema,
+    output: listCommissionsOutputSchema,
+    run: async (db, caller, input) => ({
+      commissions: await db.listCommissions(caller, input.code),
+    }),
+  }),
+  listPayouts: action({
+    module: 'commissions',
+    input: emptyInputSchema,
+    output: listPayoutsOutputSchema,
+    run: async (db, caller) => db.listPayouts(caller),
+  }),
+  createPayout: action({
+    module: 'commissions',
+    input: createPayoutInputSchema,
+    output: idOutputSchema,
+    run: async (db, caller, input) => ({ id: await db.createPayout(caller, input.code) }),
+  }),
+  markPayoutPaid: action({
+    module: 'commissions',
+    input: markPayoutPaidInputSchema,
+    output: okOutputSchema,
+    run: async (db, caller, input) => {
+      await db.markPayoutPaid(caller, input.id, input.providerRef);
+      return ok;
+    },
+  }),
+
   // Modules of later milestones: the access policy is enforced now, behaviour comes later.
   listPayments: action({
     module: 'paymentsRead',
@@ -173,11 +253,13 @@ export interface ActionDeps {
   db: AdminDb;
   ip: string | null;
   now: () => number;
+  /** PHONE_HMAC_PEPPER, needed to hash the owner number of a referral code. */
+  pepper?: string | null;
 }
 
 export type ActionResult = { status: number; body: unknown };
 
-const KNOWN_CODES: ReadonlySet<string> = new Set(TIP_ERROR_CODES);
+const KNOWN_CODES: ReadonlySet<string> = new Set([...TIP_ERROR_CODES, ...REFERRAL_ERROR_CODES]);
 
 function failure(status: number, code: string): ActionResult {
   return { status, body: apiError(code, 'Request failed') };
@@ -198,12 +280,15 @@ export async function runAction(
 
   const caller: Caller = { actor: verdict.admin.userId, aal: 'aal2', ip: deps.ip };
   try {
-    const result: unknown = await def.run(deps.db, caller, input.data, verdict.admin);
+    const result: unknown = await def.run(deps.db, caller, input.data, verdict.admin, {
+      pepper: deps.pepper ?? null,
+    });
     const output = def.output.safeParse(result);
     if (!output.success) return failure(500, 'internal_error');
     return { status: 200, body: output.data };
   } catch (error) {
     if (error instanceof NotImplementedError) return failure(501, 'not_implemented');
+    if (error instanceof InvalidPhoneError) return failure(422, 'invalid_phone');
     if (error instanceof AdminDbError) {
       if (error.sqlstate === '42501') return failure(403, 'forbidden');
       if (error.sqlstate === 'P0001' && KNOWN_CODES.has(error.code))

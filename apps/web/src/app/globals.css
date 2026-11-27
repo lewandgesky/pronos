@@ -355,7 +355,7 @@ a {
 .plan__badge {
   justify-self: center;
   padding: 2px 10px;
-  border-radius: 999px;
+  border-radius: var(--radius-tab);
   background: var(--color-vip);
   color: var(--color-text);
   font-size: var(--font-size-small);
@@ -454,4 +454,35 @@ a {
 
 .tip--watermarked > :not(.tip__watermark) {
   position: relative;
+}
+
+/* M5: reopen in the phone's browser when inside the TikTok in-app browser. */
+.inapp-banner {
+  position: relative;
+  z-index: 20;
+  margin: 0;
+  padding: 12px 16px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  border-bottom: 1px solid var(--color-divider);
+  text-align: center;
+}
+.inapp-banner__text,
+.inapp-banner__hint {
+  margin: 0 0 8px;
+  font-size: 0.875rem;
+}
+.inapp-banner__hint {
+  margin: 8px 0 0;
+  color: var(--color-text-muted);
+}
+.inapp-banner__cta {
+  display: inline-block;
+  min-height: 44px;
+  padding: 12px 20px;
+  border-radius: var(--radius-tab);
+  background: var(--color-tab-active);
+  color: var(--color-tab-active-text);
+  font-weight: 600;
+  text-decoration: none;
 }

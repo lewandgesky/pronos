@@ -4,14 +4,27 @@ import {
   marketSchema,
   resultStatusSchema,
   tipStatusSchema,
+  commissionStatusSchema,
+  payoutStatusSchema,
+  toByteaHex,
+  type AdminCommission,
+  type AdminPayout,
+  type AdminReferralCode,
   type AdminRole,
   type AdminSection,
   type AdminTip,
+  type ReferralRates,
   type TipInput,
   type TipStatus,
 } from '@pronostics/shared';
 import { z } from 'zod';
-import { AdminDbError, type AdminDb, type Caller } from '../ports.ts';
+import {
+  AdminDbError,
+  type AdminDb,
+  type Caller,
+  type ReferralCodeUpdate,
+  type ReferralCodeWrite,
+} from '../ports.ts';
 
 /**
  * AdminDb over Supabase with the service_role key (server only, ADR-02). Writes go exclusively
@@ -107,9 +120,33 @@ function callerArgs(c: Caller) {
 
 export class SupabaseAdminDb implements AdminDb {
   readonly #db: SupabaseClient;
+  readonly #referral: SupabaseReferralAdmin;
 
   constructor(db: SupabaseClient) {
     this.#db = db;
+    this.#referral = new SupabaseReferralAdmin(db, (fn, args) => this.#rpc(fn, args));
+  }
+
+  listReferralCodes(c: Caller) {
+    return this.#referral.listReferralCodes(c);
+  }
+  createReferralCode(c: Caller, input: ReferralCodeWrite, ownerPhoneHash: string | null) {
+    return this.#referral.createReferralCode(c, input, ownerPhoneHash);
+  }
+  updateReferralCode(c: Caller, code: string, input: ReferralCodeUpdate) {
+    return this.#referral.updateReferralCode(c, code, input);
+  }
+  listCommissions(c: Caller, code?: string) {
+    return this.#referral.listCommissions(c, code);
+  }
+  listPayouts(c: Caller) {
+    return this.#referral.listPayouts(c);
+  }
+  createPayout(c: Caller, code: string) {
+    return this.#referral.createPayout(c, code);
+  }
+  markPayoutPaid(c: Caller, id: string, providerRef: string | null) {
+    return this.#referral.markPayoutPaid(c, id, providerRef);
   }
 
   async #rpc(fn: string, args: Record<string, unknown>): Promise<unknown> {
@@ -230,6 +267,202 @@ export class SupabaseAdminDb implements AdminDb {
       ...callerArgs(c),
       p_tip: id,
       p_analysis: analysis,
+    });
+  }
+}
+
+// Referral (M5) ------------------------------------------------------------------------------------
+const int = z.union([z.number(), z.string()]).transform((v) => Number(v));
+const nullableNumber = numeric.nullable();
+
+const referralCodeRowSchema = z
+  .object({
+    code: z.string(),
+    owner_name: z.string(),
+    kind: z.enum(['creator', 'ambassador']),
+    has_owner_phone: z.boolean(),
+    first_pct: nullableNumber,
+    renewal_pct: nullableNumber,
+    first_flat_weekly_xaf: z.number().int().nullable(),
+    first_flat_monthly_xaf: z.number().int().nullable(),
+    renewal_flat_weekly_xaf: z.number().int().nullable(),
+    cap_weeks: z.number().int(),
+    active: z.boolean(),
+    total_referrals: int,
+    active_referrals: int,
+    revenue_xaf: int,
+    pending_xaf: int,
+    available_xaf: int,
+    frozen_xaf: int,
+    paid_xaf: int,
+    payable_xaf: int,
+  })
+  .transform((r): AdminReferralCode => ({
+    code: r.code,
+    ownerName: r.owner_name,
+    hasOwnerPhone: r.has_owner_phone,
+    rates:
+      r.kind === 'creator'
+        ? { kind: 'creator', firstPct: r.first_pct ?? 0, renewalPct: r.renewal_pct ?? 0 }
+        : {
+            kind: 'ambassador',
+            firstFlatWeeklyXaf: r.first_flat_weekly_xaf ?? 0,
+            firstFlatMonthlyXaf: r.first_flat_monthly_xaf ?? 0,
+            renewalFlatWeeklyXaf: r.renewal_flat_weekly_xaf ?? 0,
+          },
+    capWeeks: r.cap_weeks,
+    active: r.active,
+    totalReferrals: r.total_referrals,
+    activeReferrals: r.active_referrals,
+    revenueXaf: r.revenue_xaf,
+    pendingXaf: r.pending_xaf,
+    availableXaf: r.available_xaf,
+    frozenXaf: r.frozen_xaf,
+    paidXaf: r.paid_xaf,
+    payableXaf: r.payable_xaf,
+  }));
+
+const commissionRowSchema = z
+  .object({
+    id: z.string(),
+    code: z.string(),
+    amount_xaf: z.number().int(),
+    weeks: z.number().int(),
+    status: commissionStatusSchema,
+    available_at: iso,
+    payout_id: z.string().nullable(),
+    created_at: iso,
+  })
+  .transform((r): AdminCommission => ({
+    id: r.id,
+    code: r.code,
+    amountXaf: r.amount_xaf,
+    weeks: r.weeks,
+    status: r.status,
+    availableAt: r.available_at,
+    payoutId: r.payout_id,
+    createdAt: r.created_at,
+  }));
+
+const payoutRowSchema = z
+  .object({
+    id: z.string(),
+    code: z.string(),
+    amount_xaf: z.number().int(),
+    status: payoutStatusSchema,
+    provider_ref: z.string().nullable(),
+    created_at: iso,
+    paid_at: iso.nullable(),
+    commissions: z.number().int(),
+  })
+  .transform((r): AdminPayout => ({
+    id: r.id,
+    code: r.code,
+    amountXaf: r.amount_xaf,
+    status: r.status,
+    providerRef: r.provider_ref,
+    createdAt: r.created_at,
+    paidAt: r.paid_at,
+    commissions: r.commissions,
+  }));
+
+/** Shape expected by admin_create_referral_code / admin_update_referral_code (p_data jsonb). */
+function ratesJson(rates: ReferralRates) {
+  return rates.kind === 'creator'
+    ? { kind: 'creator', first_pct: rates.firstPct, renewal_pct: rates.renewalPct }
+    : {
+        kind: 'ambassador',
+        first_flat_weekly_xaf: rates.firstFlatWeeklyXaf,
+        first_flat_monthly_xaf: rates.firstFlatMonthlyXaf,
+        renewal_flat_weekly_xaf: rates.renewalFlatWeeklyXaf,
+      };
+}
+
+export class SupabaseReferralAdmin {
+  readonly #rpc: (fn: string, args: Record<string, unknown>) => Promise<unknown>;
+  readonly #db: SupabaseClient;
+
+  constructor(
+    db: SupabaseClient,
+    rpc: (fn: string, args: Record<string, unknown>) => Promise<unknown>,
+  ) {
+    this.#db = db;
+    this.#rpc = rpc;
+  }
+
+  async listReferralCodes(c: Caller): Promise<AdminReferralCode[]> {
+    return z
+      .array(referralCodeRowSchema)
+      .parse(await this.#rpc('fn_admin_list_referral_codes', { p_actor: c.actor, p_aal: c.aal }));
+  }
+
+  async createReferralCode(
+    c: Caller,
+    input: ReferralCodeWrite,
+    ownerPhoneHash: string | null,
+  ): Promise<string> {
+    return z.string().parse(
+      await this.#rpc('admin_create_referral_code', {
+        ...callerArgs(c),
+        p_data: {
+          code: input.code,
+          owner_name: input.ownerName,
+          cap_weeks: input.capWeeks,
+          ...ratesJson(input.rates),
+        },
+        p_owner_phone_hash: ownerPhoneHash === null ? null : toByteaHex(ownerPhoneHash),
+      }),
+    );
+  }
+
+  async updateReferralCode(c: Caller, code: string, input: ReferralCodeUpdate): Promise<void> {
+    await this.#rpc('admin_update_referral_code', {
+      ...callerArgs(c),
+      p_code: code,
+      p_data: {
+        owner_name: input.ownerName,
+        cap_weeks: input.capWeeks,
+        active: input.active,
+        ...ratesJson(input.rates),
+      },
+    });
+  }
+
+  async listCommissions(c: Caller, code?: string): Promise<AdminCommission[]> {
+    return z.array(commissionRowSchema).parse(
+      await this.#rpc('fn_admin_list_commissions', {
+        p_actor: c.actor,
+        p_aal: c.aal,
+        p_code: code ?? null,
+      }),
+    );
+  }
+
+  async listPayouts(c: Caller): Promise<{ payouts: AdminPayout[]; minPayoutXaf: number }> {
+    const payouts = z
+      .array(payoutRowSchema)
+      .parse(await this.#rpc('fn_admin_list_payouts', { p_actor: c.actor, p_aal: c.aal }));
+    const { data, error } = await this.#db
+      .from('settings')
+      .select('value')
+      .eq('key', 'min_payout_xaf')
+      .single();
+    if (error) throw new AdminDbError(error.code, 'settings_failed');
+    const minPayoutXaf = z.object({ value: z.number().int() }).parse(data).value;
+    return { payouts, minPayoutXaf };
+  }
+
+  async createPayout(c: Caller, code: string): Promise<string> {
+    return z
+      .string()
+      .parse(await this.#rpc('admin_create_payout', { ...callerArgs(c), p_code: code }));
+  }
+
+  async markPayoutPaid(c: Caller, id: string, providerRef: string | null): Promise<void> {
+    await this.#rpc('admin_mark_payout_paid', {
+      ...callerArgs(c),
+      p_payout: id,
+      p_provider_ref: providerRef,
     });
   }
 }

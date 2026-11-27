@@ -1,4 +1,5 @@
-import { apiError } from '@pronostics/shared';
+import { apiError, REFERRAL_COOKIE } from '@pronostics/shared';
+import { cookies } from 'next/headers';
 import { handleCreatePayment, PAYMENT_HEADERS } from '../../../server/payments/handlers.ts';
 import { clientIp, getPaymentDeps } from '../../../server/payments/index.ts';
 
@@ -39,6 +40,7 @@ export async function POST(request: Request): Promise<Response> {
       headers: PAYMENT_HEADERS,
     });
   }
-  const res = await handleCreatePayment(deps, body, await clientIp());
+  const cookieRef = (await cookies()).get(REFERRAL_COOKIE)?.value ?? null;
+  const res = await handleCreatePayment(deps, body, await clientIp(), cookieRef);
   return Response.json(res.body, { status: res.status, headers: PAYMENT_HEADERS });
 }

@@ -99,6 +99,19 @@ describe('POST /api/payments (§8.1)', () => {
     expect(createOrder.mock.calls[0]?.[2]).toBe('CREATOR1');
   });
 
+  it('M5: uses the ref cookie of /c/{code} when no promo code is typed', async () => {
+    const { d, createOrder } = deps();
+    await handleCreatePayment(d, body, '198.51.100.7', 'crea25');
+    expect(createOrder.mock.calls[0]?.[2]).toBe('CREA25');
+  });
+
+  it('M5: a typed promo code wins over the ref cookie; a malformed cookie is ignored', async () => {
+    const { d, createOrder } = deps();
+    await handleCreatePayment(d, { ...body, promoCode: 'typed1' }, '198.51.100.7', 'CREA25');
+    await handleCreatePayment(d, body, '198.51.100.7', "x';--");
+    expect(createOrder.mock.calls.map((call) => call[2])).toEqual(['TYPED1', null]);
+  });
+
   it('answers 502 without details when the provider is unavailable', async () => {
     const { d } = deps({
       requestProvider: vi.fn(() => Promise.reject(new Error('relay down at 10.0.0.3'))),

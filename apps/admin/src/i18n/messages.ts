@@ -3,6 +3,7 @@ import {
   isLocale,
   LOCALE_COOKIE,
   pickLocale,
+  REFERRAL_ERROR_CODES,
   TIP_ERROR_CODES,
   type Locale,
   type TranslateFn,
@@ -36,7 +37,11 @@ const GUARD_CODES = [
   'internal_error',
   'not_implemented',
 ] as const;
-export const ERROR_CODES: readonly string[] = [...GUARD_CODES, ...TIP_ERROR_CODES];
+export const ERROR_CODES: readonly string[] = [
+  ...GUARD_CODES,
+  ...TIP_ERROR_CODES,
+  ...REFERRAL_ERROR_CODES,
+];
 
 /** Error code from the API -> translated message key (unknown codes fall back to a generic one). */
 export function errorKey(code: string): MessageKey {

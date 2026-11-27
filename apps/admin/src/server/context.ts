@@ -41,6 +41,8 @@ export function getServiceClient(): SupabaseClient {
   return serviceClient;
 }
 
+const DEV_PEPPER = 'dev-only-pepper-never-used-outside-next-dev-0000';
+
 let devDb: MemoryAdminDb | undefined;
 
 function getDb(): AdminDb {
@@ -83,5 +85,8 @@ async function clientIp(): Promise<string | null> {
 }
 
 export async function getActionDeps(): Promise<ActionDeps> {
-  return { auth: getAuth(), db: getDb(), ip: await clientIp(), now: Date.now };
+  const env = getAdminEnv();
+  // Dev mode has no real subscriber: a fixed throwaway pepper lets the code form be tried out.
+  const pepper = isDevMode(env) ? DEV_PEPPER : (env.PHONE_HMAC_PEPPER ?? null);
+  return { auth: getAuth(), db: getDb(), ip: await clientIp(), now: Date.now, pepper };
 }

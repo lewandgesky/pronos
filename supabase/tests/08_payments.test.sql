@@ -132,8 +132,8 @@ select is_empty(
   'INV-01: no other function writes subscriptions'
 );
 
--- fn_apply_referral extension point exists and does nothing yet (filled in M5)
-select is((select count(*)::int from public.commissions), 0, 'no commission is created before M5');
+-- Without a referral code, a confirmation creates no commission (M5 rules: 10_referrals)
+select is((select count(*)::int from public.commissions), 0, 'no referral code, no commission');
 
 select * from finish();
 rollback;

@@ -87,5 +87,9 @@
   "recover.error.invalid_phone": "Numéro invalide : entrez un numéro mobile camerounais (6XX XX XX XX).",
   "recover.error.rate_limited": "Trop de tentatives. Réessayez plus tard.",
   "recover.error.recovery_unavailable": "La récupération par code n'est pas encore disponible. Contactez le support.",
-  "recover.error.generic": "Une erreur est survenue. Réessayez."
+  "recover.error.generic": "Une erreur est survenue. Réessayez.",
+  "inapp.title": "Ouvrir dans le navigateur",
+  "inapp.body": "Vous êtes dans le navigateur de TikTok. Pour payer et garder votre accès VIP, ouvrez l’app dans votre navigateur.",
+  "inapp.cta": "Ouvrir dans le navigateur",
+  "inapp.ios": "Si rien ne s’ouvre : touchez ··· en haut à droite, puis « Ouvrir dans le navigateur »."
 }

@@ -4,9 +4,9 @@ Complète le §16 du blueprint. Chaque point a un défaut provisoire ; rien n'es
 
 | ID | Sujet | Question | Défaut provisoire | Bloque |
 |---|---|---|---|---|
-| Q-01 | §7.4 parrainage | Deux paiements du même numéro confirmés en parallèle, sans ligne `referrals` existante : `FOR UPDATE` ne verrouille rien. | `insert into referrals ... on conflict do nothing`, puis `select ... for update` | M3/M5 |
+| Q-01 | §7.4 parrainage | Deux paiements du même numéro confirmés en parallèle, sans ligne `referrals` existante : `FOR UPDATE` ne verrouille rien. | `insert into referrals ... on conflict do nothing`, puis `select ... for update` (appliqué en M5, `fn_apply_referral`) | Non |
 | Q-02 | §7.2 étape 3 | Montant différent sur un paiement déjà `expired` : rester `expired` ou repasser `pending` ? | **Tranché le 2026-11-20** : reste `expired`, anomalie `amount_mismatch` journalisée, alerte, traitement manuel | Résolu |
-| Q-03 | §7.4 / O-03 | Un créateur n'a pas forcément d'abonnement. Confirmer que `sync-frozen` ignore les codes `creator`. | Gel pour `ambassador` uniquement | M5 |
+| Q-03 | §7.4 / O-03 | Un créateur n'a pas forcément d'abonnement. Confirmer que `sync-frozen` ignore les codes `creator`. | Gel pour `ambassador` uniquement (appliqué en M5, `fn_sync_frozen`) | À valider |
 | Q-04 | §6.8 notifications | `title` et `body` : texte simple ou objet i18n ? `created_by` obligatoire alors que les rappels sont créés par une tâche ? | `jsonb {fr, en}` ; `created_by` nullable | M7 |
 | Q-05 | Légal | Le cahier des charges v3.0 (§4, prérequis légaux du pilote) n'est pas dans le dépôt. | À fournir avant M9 | M9 |
 | Q-06 | M1 couleurs | Le vert olive relevé (#768304) donne 4,18:1 avec le texte blanc de l'onglet actif, sous l'AA (4,5:1). | Fond actif assombri à #6B7703 (4,92:1) ; soulignement gardé en #768304 | Non |
@@ -27,3 +27,10 @@ Complète le §16 du blueprint. Chaque point a un défaut provisoire ; rien n'es
 | Q-21 | M4 JWT | Jetons de session HS256 signés à la main (Web Crypto) plutôt que `jose` : un seul algorithme, `kid` obligatoire, rotation par la paire `JWT_PREVIOUS_*`. | Tel quel | Non |
 | Q-22 | M4 cookie | Cookie `__Host-session` (httpOnly, Secure, SameSite=Lax, 90 jours glissants, réémis après 1 jour). Le JWT ne fait que désigner la session : la base décide (révoquée, bannie, expirée). | Tel quel | Non |
 | Q-23 | M4 réclamation de session | La première consultation du statut d'un paiement confirmé ouvre la session de l'appareil ; les suivantes répondent `claimed` et renvoient vers `/recover`. Un lien de retour partagé ne donne donc l'accès qu'une fois. | Tel quel | Non |
+| Q-24 | M5 remboursement | Le §7.4 annule (`void`) la commission d'un paiement remboursé. Si elle est déjà rattachée à un versement, l'argent est peut-être parti. | Commission inchangée, anomalie `refund_after_payout` journalisée pour traitement manuel. Les semaines créditées ne sont pas rendues | À valider |
+| Q-25 | M5 code désactivé | Le §7.4 ne vérifie `active` que pour créer le lien de parrainage. | Désactiver un code bloque les nouveaux filleuls ; les filleuls existants continuent de rapporter jusqu'au plafond | À valider (financier) |
+| Q-26 | M5 numéro du titulaire | `owner_phone_hash` est facultatif dans le schéma. | Obligatoire pour un ambassadeur (le gel dépend de son abonnement ; sans numéro, ses commissions sont gelées) ; facultatif pour un créateur (sans lui, l'auto-parrainage n'est pas détectable) | Non |
+| Q-27 | M5 contact de versement | `payout_contact_enc` demande une clé de chiffrement applicative non définie. | Non saisi en V1 : versement manuel, contact géré hors application | M8 |
+| Q-28 | M5 navigateur TikTok | Marqueurs du user-agent (`musical_ly`, `BytedanceWebview`, `trill_`, `TikTok`) relevés dans des sources publiques. iOS n'a pas de lien qui force l'ouverture dans Safari. | `TODO(device)` : à confirmer sur Android et iPhone réels ; Android = lien `intent://`, iOS = consigne « ··· > Ouvrir dans le navigateur » | Pilote |
+| Q-29 | M5 code saisi et cookie | Un code promo tapé dans le formulaire et le cookie `ref` du lien `/c/CODE` peuvent différer. | Le code tapé l'emporte ; dans tous les cas le premier parrain d'un numéro reste à vie (INV-12) | Non |
+| Q-30 | M5 lectures admin | Les listes (codes, commissions, versements) passent par des fonctions `fn_admin_list_*` qui vérifient rôle et MFA mais n'écrivent pas l'audit (seules les écritures `admin_*` sont journalisées, T-11). | Tel quel | Non |

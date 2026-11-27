@@ -11,7 +11,8 @@ Spécification : [docs/BLUEPRINT.md](docs/BLUEPRINT.md). Règles pour agents : [
 | M2 Admin et tips    | Branche m2-admin-tips ; SQL et unitaires verts, auth réelle à vérifier                                  |
 | M3 Paiement         | Branche m3-payment ; SQL, unitaires et relais verts, parcours complet à vérifier avec Docker            |
 | M4 Accès VIP        | Branche m4-vip-access ; sessions, appareils, filigrane, récupération par WhatsApp (compte Meta à créer) |
-| M5 à M9             | À faire                                                                                                 |
+| M5 Parrainage       | Branche m5-referral ; T-10 et T-01 complet verts (SQL local), lien /c/CODE, admin codes et versements   |
+| M6 à M9             | À faire                                                                                                 |
 
 ## Démarrer
 
@@ -31,7 +32,7 @@ corepack pnpm db:test
 - `packages/ui` : design tokens relevés sur les captures, icônes SVG, carte de tip partagée
 - `packages/config` : tsconfig de base
 - `apps/web` : PWA Next.js (hubs, sections, offres, réglages, service worker)
-- `apps/admin` : espace admin Next.js (connexion + TOTP, pronostics, saisie en lot)
+- `apps/admin` : espace admin Next.js (connexion + TOTP, pronostics, saisie en lot, codes de parrainage, commissions et versements)
 - `relay/` : service de paiement (squelette M0 : `/healthz`, `MockPaymentProvider`, logger expurgé)
 - `supabase/migrations` : schéma du §6, RLS forcée, cycle de vie des tips, fonctions `admin_*`
 - `supabase/tests` : pgTAP (verrouillage, règles, tips, résultats, audit, cron)

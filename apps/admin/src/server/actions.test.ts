@@ -41,6 +41,25 @@ const VALID_INPUT: Record<ActionName, unknown> = {
   publishTip: { id: TIP },
   cancelTip: { id: TIP, reason: 'Match postponed' },
   updateTipAnalysis: { id: TIP, analysis: 'New' },
+  listReferralCodes: {},
+  createReferralCode: {
+    code: 'crea25',
+    ownerName: 'Creator',
+    ownerPhone: null,
+    rates: { kind: 'creator', firstPct: 25, renewalPct: 10 },
+    capWeeks: 6,
+  },
+  updateReferralCode: {
+    code: 'CREA25',
+    ownerName: 'Creator',
+    rates: { kind: 'creator', firstPct: 25, renewalPct: 10 },
+    capWeeks: 6,
+    active: false,
+  },
+  listCommissions: {},
+  listPayouts: {},
+  createPayout: { code: 'CREA25' },
+  markPayoutPaid: { id: TIP, providerRef: 'MF-1' },
   listPayments: {},
   listSubscribers: {},
   banSubscriber: {},
@@ -62,6 +81,13 @@ function fakeDb(role: AdminRole | null): AdminDb {
     publishTip: vi.fn(() => Promise.resolve(7)),
     cancelTip: vi.fn(() => Promise.resolve()),
     updateTipAnalysis: vi.fn(() => Promise.resolve()),
+    listReferralCodes: vi.fn(() => Promise.resolve([])),
+    createReferralCode: vi.fn(() => Promise.resolve('CREA25')),
+    updateReferralCode: vi.fn(() => Promise.resolve()),
+    listCommissions: vi.fn(() => Promise.resolve([])),
+    listPayouts: vi.fn(() => Promise.resolve({ payouts: [], minPayoutXaf: 3000 })),
+    createPayout: vi.fn(() => Promise.resolve(TIP)),
+    markPayoutPaid: vi.fn(() => Promise.resolve()),
   };
 }
 
@@ -99,6 +125,13 @@ const EXPECTED_ROLES: Record<ActionName, AdminRole[]> = {
   publishTip: ['super_admin', 'editor'],
   cancelTip: ['super_admin', 'editor'],
   updateTipAnalysis: ['super_admin', 'editor'],
+  listReferralCodes: ['super_admin'],
+  createReferralCode: ['super_admin'],
+  updateReferralCode: ['super_admin'],
+  listCommissions: ['super_admin'],
+  listPayouts: ['super_admin'],
+  createPayout: ['super_admin'],
+  markPayoutPaid: ['super_admin'],
   listPayments: ['super_admin', 'support'],
   listSubscribers: ['super_admin', 'support'],
   banSubscriber: ['super_admin'],
@@ -260,5 +293,67 @@ describe('modules of later milestones', () => {
   it('answer 501 once authorized, without inventing behaviour', async () => {
     const res = await run('banSubscriber', session(), fakeDb('super_admin'));
     expect(res.status).toBe(501);
+  });
+});
+
+describe('referral codes and payouts (M5)', () => {
+  const PEPPER = 'p'.repeat(48);
+  const runWith = (name: ActionName, db: AdminDb, input: unknown, pepper: string | null) =>
+    runAction(name, input, { auth: session(), db, ip: null, now: () => NOW, pepper });
+
+  it('INV-03: hashes the owner number before it reaches the database', async () => {
+    const createReferralCode = vi.fn((..._args: unknown[]) => Promise.resolve('CREA25'));
+    const db = { ...fakeDb('super_admin'), createReferralCode };
+    const res = await runWith(
+      'createReferralCode',
+      db,
+      { ...(VALID_INPUT.createReferralCode as object), ownerPhone: '6 77 12 34 56' },
+      PEPPER,
+    );
+    expect(res.status).toBe(200);
+    const call = createReferralCode.mock.calls[0];
+    expect(call?.[1]).toMatchObject({ code: 'CREA25', capWeeks: 6 });
+    expect(JSON.stringify(call?.[1])).not.toContain('677');
+    expect(call?.[2]).toMatch(/^[0-9a-f]{64}$/);
+  });
+
+  it('refuses a non-Cameroon owner number, or any number without a configured pepper', async () => {
+    const input = {
+      ...(VALID_INPUT.createReferralCode as object),
+      ownerPhone: '+33 6 12 34 56 78',
+    };
+    const bad = await runWith('createReferralCode', fakeDb('super_admin'), input, PEPPER);
+    expect(apiErrorSchema.parse(bad.body).error.code).toBe('invalid_phone');
+    const noPepper = await runWith(
+      'createReferralCode',
+      fakeDb('super_admin'),
+      { ...input, ownerPhone: '677123456' },
+      null,
+    );
+    expect(noPepper.status).toBe(422);
+  });
+
+  it('rejects rates of the wrong shape before the database', async () => {
+    const createReferralCode = vi.fn(() => Promise.resolve('CREA25'));
+    const db = { ...fakeDb('super_admin'), createReferralCode };
+    const res = await runWith(
+      'createReferralCode',
+      db,
+      {
+        ...(VALID_INPUT.createReferralCode as object),
+        rates: { kind: 'creator', firstPct: 150, renewalPct: 10 },
+      },
+      PEPPER,
+    );
+    expect(res.status).toBe(400);
+    expect(createReferralCode).not.toHaveBeenCalled();
+  });
+
+  it('maps the payout threshold refusal to 422 below_min_payout', async () => {
+    const createPayout = vi.fn(() => Promise.reject(new AdminDbError('P0001', 'below_min_payout')));
+    const db = { ...fakeDb('super_admin'), createPayout };
+    const res = await runWith('createPayout', db, { code: 'CREA25' }, null);
+    expect(res.status).toBe(422);
+    expect(apiErrorSchema.parse(res.body).error.code).toBe('below_min_payout');
   });
 });

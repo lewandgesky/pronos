@@ -3,7 +3,14 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { AdminRole, AdminSection, AdminTip, TipInput, TipStatus } from '@pronostics/shared';
 import { totalOdds } from '@pronostics/shared';
-import { AdminDbError, type AdminDb, type Caller } from '../ports.ts';
+import {
+  AdminDbError,
+  type AdminDb,
+  type Caller,
+  type ReferralCodeUpdate,
+  type ReferralCodeWrite,
+} from '../ports.ts';
+import { MemoryReferralAdmin } from './memory-referral.ts';
 
 /**
  * DEV ONLY (ADMIN_DEV_MODE, refused outside `next dev`): an in-memory stand-in for the admin_*
@@ -44,6 +51,29 @@ export class MemoryAdminDb implements AdminDb {
   readonly #sections: AdminSection[];
   readonly #tips = new Map<string, AdminTip & { createdAt: number }>();
   #contentVersion = 0;
+  readonly #referral = new MemoryReferralAdmin();
+
+  listReferralCodes(c: Caller) {
+    return this.#referral.listReferralCodes(c);
+  }
+  createReferralCode(c: Caller, input: ReferralCodeWrite, ownerPhoneHash: string | null) {
+    return this.#referral.createReferralCode(c, input, ownerPhoneHash);
+  }
+  updateReferralCode(c: Caller, code: string, input: ReferralCodeUpdate) {
+    return this.#referral.updateReferralCode(c, code, input);
+  }
+  listCommissions(c: Caller, code?: string) {
+    return this.#referral.listCommissions(c, code);
+  }
+  listPayouts(c: Caller) {
+    return this.#referral.listPayouts(c);
+  }
+  createPayout(c: Caller, code: string) {
+    return this.#referral.createPayout(c, code);
+  }
+  markPayoutPaid(c: Caller, id: string, providerRef: string | null) {
+    return this.#referral.markPayoutPaid(c, id, providerRef);
+  }
 
   constructor(role: AdminRole, sections: AdminSection[] = loadSections()) {
     this.#role = role;

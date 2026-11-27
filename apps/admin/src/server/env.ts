@@ -1,4 +1,4 @@
-import { parseEnv } from '@pronostics/shared';
+import { parseEnv, secretSchema } from '@pronostics/shared';
 import { z } from 'zod';
 
 /**
@@ -15,6 +15,8 @@ export const adminEnvSchema = z
     SUPABASE_URL: z.url().optional(),
     SUPABASE_PUBLISHABLE_KEY: z.string().min(20).optional(),
     SUPABASE_SERVICE_ROLE_KEY: z.string().min(20).optional(),
+    // M5: hashes the owner number of a referral code (same pepper as the web app, ADR-04).
+    PHONE_HMAC_PEPPER: secretSchema.optional(),
   })
   .superRefine((env, ctx) => {
     if (env.ADMIN_DEV_MODE !== 'off') {

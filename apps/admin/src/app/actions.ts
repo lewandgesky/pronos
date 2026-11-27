@@ -15,7 +15,13 @@ export type AdminCallResult =
   { ok: true; data: unknown } | { ok: false; status: number; code: string };
 
 const actionNameSchema = z.enum(Object.keys(ACTIONS) as [ActionName, ...ActionName[]]);
-const READ_ONLY: ReadonlySet<ActionName> = new Set(['listSections', 'listTips']);
+const READ_ONLY: ReadonlySet<ActionName> = new Set([
+  'listSections',
+  'listTips',
+  'listReferralCodes',
+  'listCommissions',
+  'listPayouts',
+]);
 
 export async function callAdmin(name: string, input: unknown): Promise<AdminCallResult> {
   const parsedName = actionNameSchema.safeParse(name);
@@ -23,7 +29,11 @@ export async function callAdmin(name: string, input: unknown): Promise<AdminCall
 
   const res = await runAction(parsedName.data, input, await getActionDeps());
   if (res.status === 200) {
-    if (!READ_ONLY.has(parsedName.data)) revalidatePath('/tips');
+    if (!READ_ONLY.has(parsedName.data)) {
+      revalidatePath('/tips');
+      revalidatePath('/codes');
+      revalidatePath('/payouts');
+    }
     return { ok: true, data: res.body };
   }
   const error = apiErrorSchema.safeParse(res.body);

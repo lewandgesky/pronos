@@ -3,6 +3,7 @@ import {
   createPaymentInputSchema,
   createPaymentOutputSchema,
   normalizeCameroonMobile,
+  parseReferralCode,
   paymentStatusOutputSchema,
   phoneIdentity,
   type PaymentStatus,
@@ -59,6 +60,8 @@ export async function handleCreatePayment(
   deps: PaymentDeps,
   raw: unknown,
   ip: string | null,
+  /** Code of the `ref` cookie set by /c/{code} (M5); a promo code typed in the form wins. */
+  cookieRef: string | null = null,
 ): Promise<Result> {
   const input = createPaymentInputSchema.safeParse(raw);
   if (!input.success) return fail(400, 'invalid_request');
@@ -74,7 +77,7 @@ export async function handleCreatePayment(
     order = await deps.createOrder(
       phoneHash,
       input.data.plan,
-      input.data.promoCode?.toUpperCase() ?? null,
+      input.data.promoCode?.toUpperCase() ?? parseReferralCode(cookieRef),
     );
   } catch {
     return fail(422, 'plan_unavailable');
