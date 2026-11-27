@@ -18,5 +18,6 @@
   "market.handicap": "Handicap",
   "market.other": "Autre",
   "sport.football": "Football",
-  "sport.basketball": "Basket"
+  "sport.basketball": "Basket",
+  "tips.scoreLabel": "Score"
 }

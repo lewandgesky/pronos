@@ -1,10 +1,11 @@
-import { TRACK_RECORD_SLUG } from '@pronostics/shared';
+import { groupTipsByDay, parseTipView, TRACK_RECORD_SLUG } from '@pronostics/shared';
 import { Icon, TipCard } from '@pronostics/ui';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { AppShell } from '../../../components/app-shell.tsx';
 import { PaywallPreview } from '../../../components/paywall-preview.tsx';
+import { SectionShell } from '../../../components/section-shell.tsx';
 import { TrackRecordView } from '../../../components/track-record-view.tsx';
 import { getTranslator } from '../../../i18n/server.ts';
 import { getContentRepository } from '../../../server/content/index.ts';
@@ -13,6 +14,7 @@ import { getViewer } from '../../../server/session/index.ts';
 
 interface Props {
   params: Promise<{ slug: string }>;
+  searchParams: Promise<{ view?: string }>;
 }
 
 async function load(slug: string) {
@@ -27,14 +29,47 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return content.kind === 'not_found' ? {} : { title: content.section.title };
 }
 
-/** One section: tip list (free), paywall (VIP without access) or static page (§2). */
-export default async function SectionPage({ params }: Props) {
+/**
+ * One section: tips by day with Today / Old tabs (reference capture), paywall (VIP without
+ * access) or static page (§2).
+ */
+export default async function SectionPage({ params, searchParams }: Props) {
   const { locale, t, content, viewer } = await load((await params).slug);
   if (content.kind === 'not_found') notFound();
-  const watermark = content.section.tier === 'vip' ? viewer.watermark : undefined;
-  const sessionEnded = viewer.status === 'revoked' || viewer.status === 'unknown';
-
   const { section } = content;
+
+  if (content.kind === 'tips') {
+    const view = parseTipView((await searchParams).view);
+    const watermark = section.tier === 'vip' ? viewer.watermark : undefined;
+    const days = groupTipsByDay(content.tips, view, Date.now());
+    return (
+      <SectionShell t={t} slug={section.slug} title={section.title} tier={section.tier} view={view}>
+        {days.length === 0 ? (
+          <div className="panel">
+            <p>{t(view === 'old' ? 'tips.emptyOld' : 'tips.empty')}</p>
+          </div>
+        ) : null}
+        {days.map((day) => (
+          <section key={day.day} className="stack" aria-label={day.label}>
+            <h2 className={section.tier === 'vip' ? 'day-bar' : 'day-bar day-bar--free'}>
+              {day.label} {section.title}
+            </h2>
+            {day.tips.map((tip) => (
+              <TipCard
+                key={tip.id}
+                tip={tip}
+                t={t}
+                locale={locale}
+                {...(watermark ? { watermark } : {})}
+              />
+            ))}
+          </section>
+        ))}
+      </SectionShell>
+    );
+  }
+
+  const sessionEnded = viewer.status === 'revoked' || viewer.status === 'unknown';
   return (
     <AppShell t={t} active={section.tier}>
       <h1 className="page-title">{section.title}</h1>
@@ -83,26 +118,6 @@ export default async function SectionPage({ params }: Props) {
             <span className="sr-only">{t('paywall.preview')}</span>
           </div>
         </section>
-      ) : null}
-
-      {content.kind === 'tips' ? (
-        content.tips.length === 0 ? (
-          <div className="panel">
-            <p>{t('tips.empty')}</p>
-          </div>
-        ) : (
-          <div className="stack">
-            {content.tips.map((tip) => (
-              <TipCard
-                key={tip.id}
-                tip={tip}
-                t={t}
-                locale={locale}
-                {...(watermark ? { watermark } : {})}
-              />
-            ))}
-          </div>
-        )
       ) : null}
     </AppShell>
   );

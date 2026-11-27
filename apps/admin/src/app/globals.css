@@ -1,4 +1,5 @@
 @import '@pronostics/ui/tokens.css';
+@import '@pronostics/ui/tip-card.css';
 
 /* Admin, mobile-first (M2: publish a tip from a phone in under 30 seconds). */
 *,

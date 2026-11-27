@@ -101,5 +101,11 @@
   "record.method": "Computed automatically: tickets won ÷ tickets won or lost. Void matches and pending tickets do not count.",
   "record.recent": "Latest results",
   "record.empty": "No settled result yet.",
-  "record.line": "{date} · odds {odds} · {legs} match(es)"
+  "record.line": "{date} · odds {odds} · {legs} match(es)",
+  "section.back": "Back to sections",
+  "section.refresh": "Refresh",
+  "section.tabs": "Today or old tips",
+  "section.today": "Today tips",
+  "section.old": "Old tips",
+  "tips.emptyOld": "No old tips in this section yet."
 }

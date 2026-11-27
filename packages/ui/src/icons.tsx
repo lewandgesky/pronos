@@ -190,6 +190,11 @@ const ICONS = {
       <path d="M12 7v5l3 2" />
     </Svg>
   ),
+  shirt: (p: IconProps) => (
+    <Svg {...p}>
+      <path d="M8.5 3.5L4 6l1.6 4 2-.8V20.5h8.8V9.2l2 .8L20 6l-4.5-2.5a3.5 3.5 0 01-7 0z" />
+    </Svg>
+  ),
   lock: (p: IconProps) => (
     <Svg {...p}>
       <rect x="5" y="10.5" width="14" height="10" rx="2" />

@@ -1,0 +1,188 @@
+/* Tip card (packages/ui/src/tip-card.tsx), shared by the web app and the admin preview.
+   Layout after the reference capture; every colour comes from tokens.css. */
+
+.ticket {
+  position: relative;
+  display: grid;
+  gap: 8px;
+}
+
+.ticket__legs {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.match {
+  display: grid;
+  gap: 10px;
+  padding: 10px 12px 12px;
+  background: var(--color-surface);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+
+.match__top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.chip {
+  min-width: 0;
+  padding: 3px 10px;
+  overflow: hidden;
+  background: var(--color-chip);
+  border-radius: 6px;
+  font-size: var(--font-size-small);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.match__teams {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto auto minmax(0, 1fr);
+  align-items: center;
+  gap: 6px;
+}
+
+.match__team {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-size: var(--font-size-small);
+  font-weight: 700;
+}
+
+.match__team--home {
+  justify-content: flex-end;
+  text-align: right;
+}
+
+.match__name {
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
+
+.match__shirt {
+  flex: none;
+  font-size: 1.5rem;
+  line-height: 0;
+}
+
+.match__shirt--home {
+  color: var(--color-shirt-home);
+}
+
+.match__shirt--away {
+  color: var(--color-shirt-away);
+}
+
+.match__score {
+  display: grid;
+  place-items: center;
+  min-width: 1.75rem;
+  height: 1.75rem;
+  padding: 0 4px;
+  background: var(--color-chip);
+  border-radius: 6px;
+  font-weight: 700;
+}
+
+.match__status {
+  display: grid;
+  justify-items: center;
+  gap: 1px;
+}
+
+.match__status-icon {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border: 2.5px solid currentcolor;
+  border-radius: 50%;
+  font-size: 1.15rem;
+}
+
+.match__status-text {
+  font-size: 0.625rem;
+  font-weight: 700;
+  line-height: 1.1;
+  text-transform: uppercase;
+}
+
+.match__pick {
+  display: flex;
+  justify-self: center;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 6px 8px 6px 14px;
+  background: var(--color-pick);
+  border-radius: 8px;
+  color: var(--color-pick-text);
+  text-align: center;
+}
+
+.match__odds {
+  padding: 2px 8px;
+  background: var(--color-odds);
+  border-radius: 5px;
+  color: var(--color-odds-text);
+  font-weight: 700;
+}
+
+.ticket__analysis {
+  margin: 0;
+  font-size: var(--font-size-small);
+  white-space: pre-line;
+}
+
+.match__extra {
+  display: grid;
+  gap: 6px;
+  padding-top: 8px;
+  border-top: 1px solid var(--color-divider);
+}
+
+.ticket__footer {
+  display: grid;
+  gap: 6px;
+  padding: 10px 12px;
+  background: var(--color-surface);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+
+.ticket__facts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-small);
+}
+
+/* Day bar ("27.11.2026 OVER/UNDER VIP") and the Today / Old tabs of a section page. */
+.day-bar {
+  margin: 6px 0 0;
+  padding: 10px 12px;
+  background: var(--color-day-bar);
+  border-radius: 6px;
+  color: var(--color-day-bar-text);
+  font-size: 1.05rem;
+  font-weight: 800;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.day-bar--free {
+  background: var(--color-day-bar-free);
+  color: var(--color-day-bar-free-text);
+}

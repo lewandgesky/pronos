@@ -29,6 +29,23 @@
   --color-void: #555555;
   --color-pending: #8a6d00;
 
+  /* Section page and match card (reference capture of a VIP section). Contrast checked for the
+     text drawn on each: dark text on gold, white on the dark greens (>= 4.5:1). */
+  --color-chip: #ececec;
+  --color-shirt-home: #3d6f9e;
+  --color-shirt-away: #9e3d3d;
+  --color-pick: #f2b100;
+  --color-pick-text: #111111;
+  --color-odds: #2e7d32;
+  --color-odds-text: #ffffff;
+  --color-day-bar: #f2b100;
+  --color-day-bar-text: #111111;
+  --color-day-bar-free: #3a7a00;
+  --color-day-bar-free-text: #ffffff;
+  --color-section-bg: #e9e9e9;
+  --color-section-bar: #1f1f1f;
+  --color-section-bar-text: #f2b100;
+
   /* Pitch background (CSS gradient instead of a photo, §2: limited data plans) */
   --pitch-stands: #2b3a2c;
   --pitch-grass-light: #5c9a3a;

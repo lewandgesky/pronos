@@ -101,5 +101,11 @@
   "record.method": "Calcul automatique : tickets gagnés ÷ tickets gagnés ou perdus. Les matchs annulés (void) et les tickets en attente ne comptent pas.",
   "record.recent": "Derniers résultats",
   "record.empty": "Aucun résultat réglé pour le moment.",
-  "record.line": "{date} · cote {odds} · {legs} match(s)"
+  "record.line": "{date} · cote {odds} · {legs} match(s)",
+  "section.back": "Retour aux sections",
+  "section.refresh": "Actualiser",
+  "section.tabs": "Pronostics du jour ou anciens",
+  "section.today": "Pronos du jour",
+  "section.old": "Anciens pronos",
+  "tips.emptyOld": "Pas encore d'anciens pronos dans cette section."
 }
