@@ -1,0 +1,12 @@
+title = "pronostics"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Test fixtures (fake push subscription keys, RFC 8291 test vectors) and the empty .env template"
+paths = [
+  '''apps/web/src/server/push/handlers\.test\.ts''',
+  '''apps/web/src/server/push/webpush\.test\.ts''',
+  '''\.env\.example''',
+]

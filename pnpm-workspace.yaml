@@ -2,3 +2,10 @@ packages:
   - 'apps/*'
   - 'packages/*'
   - 'relay'
+
+allowBuilds:
+  '@swc/core': true
+  esbuild: true
+
+overrides:
+  cross-spawn: '>=7.1.1'
