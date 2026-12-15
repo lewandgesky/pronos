@@ -16,7 +16,6 @@
     "db:reset": "supabase db reset",
     "db:test": "supabase test db",
     "db:lint": "supabase db lint --level error",
-    "relay:dev": "node --watch relay/src/index.ts",
     "build": "pnpm -r --if-present build",
     "e2e": "pnpm -r --if-present e2e",
     "check:canary": "node scripts/check-canary.mjs"

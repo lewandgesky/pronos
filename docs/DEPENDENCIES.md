@@ -4,7 +4,7 @@ Chaque dépendance a une justification écrite. Versions verrouillées par `pnpm
 
 | Paquet | Où | Pourquoi |
 |---|---|---|
-| `zod` | shared, relay | Validation à chaque frontière (ADR-13), imposée par le blueprint |
+| `zod` | shared, web, admin | Validation à chaque frontière (ADR-13), imposée par le blueprint |
 | `typescript` (~6.0) | dev | Mode strict (ADR-01). Fixé en 6.0 : typescript-eslint ne supporte pas encore TypeScript 7 (peer `<6.1`) |
 | `@types/node` (^24) | dev | Types alignés sur Node 24 LTS (runtime du relais) |
 | `vitest` | dev | Tests unitaires, outil recommandé au §12 |
@@ -34,13 +34,10 @@ Choix validés le 2026-11-19 : i18n maison (pas de `next-intl`), icônes SVG mai
 
 Aucune bibliothèque d'UI ni d'authentification supplémentaire : l'aperçu réutilise `TipCard` de `packages/ui`.
 
-## Ajoutées en M3 (relay)
+## Retirées le 2026-12-15 (passage à Fapshi)
 
-| Paquet | Où | Pourquoi |
-|---|---|---|
-| `fastify` | relay | Recommandé par le prompt M3 ; corps brut pour la signature, limite de taille, tests par `inject` |
-
-File d'attente et correspondance référence/commande du relais : `node:sqlite`, intégré à Node 24 (aucune dépendance).
+Le relais à IP fixe (`relay/`) a été supprimé avec MoneyFusion : `fastify` n'est plus utilisé. Fapshi
+est appelé par les Edge Functions avec `fetch`, sans SDK ni dépendance (SDK officiels non nécessaires).
 
 ## Volontairement absent
 

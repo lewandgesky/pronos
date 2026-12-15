@@ -2,7 +2,7 @@ import { defineConfig, devices } from '@playwright/test';
 
 /**
  * M3 payment e2e: needs the full local stack, started beforehand (see CI job "e2e"):
- * `supabase start` (with supabase/functions/.env), the relay in mock mode, and this web build
+ * `supabase start` (with supabase/functions/.env), PAYMENT_PROVIDER=mock in that file, and this web build
  * with CONTENT_SOURCE=supabase. Not part of `pnpm e2e` (which runs on in-memory content).
  */
 const PORT = Number(process.env.E2E_PORT ?? 3200);

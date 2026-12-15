@@ -1,16 +1,20 @@
 // Edge Function payment-webhook (§8.2). Thin Deno adapter around _shared/payment-webhook.ts,
-// which holds the logic and is unit-tested. Called only by the relay (signed, see §9).
+// which holds the logic and is unit-tested. Called by Fapshi with the dashboard secret in the
+// `x-wh-secret` header (FAPSHI_WEBHOOK_SECRET).
 import { createClient } from 'npm:@supabase/supabase-js@2';
-import { handlePaymentWebhook, type RelayEvent } from '../_shared/payment-webhook.ts';
+import { handlePaymentWebhook } from '../_shared/payment-webhook.ts';
+import { providerFromEnv } from '../_shared/provider-from-env.ts';
+import { settleDb } from '../_shared/settle-db.ts';
 
 const url = Deno.env.get('SUPABASE_URL');
 const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
-const secret = Deno.env.get('RELAY_SHARED_SECRET');
+const secret = Deno.env.get('FAPSHI_WEBHOOK_SECRET');
 if (!url || !serviceKey || !secret || secret.length < 32) {
   throw new Error(
-    'payment-webhook: missing SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY or RELAY_SHARED_SECRET',
+    'payment-webhook: missing SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY or FAPSHI_WEBHOOK_SECRET (32+)',
   );
 }
+const provider = providerFromEnv((name) => Deno.env.get(name));
 
 const db = createClient(url, serviceKey, {
   auth: { persistSession: false, autoRefreshToken: false },
@@ -30,23 +34,19 @@ Deno.serve(async (req) => {
   const res = await handlePaymentWebhook(
     {
       secret,
+      provider,
       db: {
-        recordEvent: async (provider: string, key: string, payload: RelayEvent) =>
+        ...settleDb(rpc),
+        recordEvent: async (
+          provider: string,
+          key: string,
+          payload: { transId: string; status: string },
+        ) =>
           (await rpc('fn_record_webhook_event', {
             p_provider: provider,
             p_dedupe_key: key,
             p_payload: payload,
           })) === true,
-        confirm: async (order: string, ref: string, amount: number) =>
-          String(
-            await rpc('fn_confirm_payment', {
-              p_order: order,
-              p_provider_ref: ref,
-              p_amount_xaf: amount,
-            }),
-          ),
-        fail: async (order: string, ref: string) =>
-          String(await rpc('fn_fail_payment', { p_order: order, p_provider_ref: ref })),
         markEvent: async (provider: string, key: string, error: string | null) => {
           await rpc('fn_mark_webhook_event', {
             p_provider: provider,
@@ -56,13 +56,7 @@ Deno.serve(async (req) => {
         },
       },
     },
-    {
-      body,
-      headers: {
-        'x-timestamp': req.headers.get('x-timestamp'),
-        'x-signature': req.headers.get('x-signature'),
-      },
-    },
+    { body, secretHeader: req.headers.get('x-wh-secret') },
   );
   return Response.json(res.body, { status: res.status });
 });

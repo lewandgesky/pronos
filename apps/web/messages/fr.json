@@ -50,7 +50,7 @@
   "payment.error.generic": "Une erreur est survenue. Réessayez.",
   "payReturn.title": "Paiement",
   "payReturn.pending": "Paiement en cours de confirmation…",
-  "payReturn.pendingHint": "Validez le paiement sur votre téléphone si ce n’est pas déjà fait.",
+  "payReturn.pendingHint": "Une demande de paiement a été envoyée sur votre téléphone : validez-la avec votre code secret Mobile Money (MTN ou Orange). Gardez cette page ouverte.",
   "payReturn.confirmed": "Paiement confirmé, merci !",
   "payReturn.failed": "Le paiement n'a pas abouti.",
   "payReturn.expired": "Le délai de paiement est dépassé.",

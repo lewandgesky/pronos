@@ -9,26 +9,25 @@ En cas de doute ou d'ambiguïté : demander. Ne jamais inventer.
 ## Stack
 
 pnpm monorepo, TypeScript strict, Next.js (App Router), Supabase (Postgres, Edge Functions, pgTAP),
-Node LTS + TypeScript pour relay/, zod, Vitest, Playwright. Aucune dépendance sans justification
+Fapshi (paiement Mobile Money, Edge Functions), zod, Vitest, Playwright. Aucune dépendance sans justification
 (docs/DEPENDENCIES.md).
 
 ## Commandes (à maintenir à jour)
 
 pnpm pilote via corepack : `corepack pnpm <cmd>` si `pnpm` n'est pas dans le PATH.
 
-| Commande                 | Rôle                                                     |
-| ------------------------ | -------------------------------------------------------- |
-| `pnpm install`           | Installer (lockfile figé en CI : `--frozen-lockfile`)    |
-| `pnpm lint`              | ESLint (typescript-eslint strict, règles INV-10)         |
-| `pnpm typecheck`         | `tsc` strict sur packages/ et relay/                     |
-| `pnpm format:check`      | Prettier                                                 |
-| `pnpm test`              | Vitest (unitaires)                                       |
-| `pnpm db:start`          | Supabase local (Docker requis)                           |
-| `pnpm db:reset`          | Rejoue toutes les migrations depuis zéro + seed          |
-| `pnpm db:test`           | pgTAP (`supabase/tests/`)                                |
-| `pnpm db:lint`           | Lint SQL Supabase                                        |
-| `pnpm relay:dev`         | Relais en local (Node exécute le TypeScript directement) |
-| `pnpm e2e`, `pnpm build` | À partir de M1                                           |
+| Commande                 | Rôle                                                  |
+| ------------------------ | ----------------------------------------------------- |
+| `pnpm install`           | Installer (lockfile figé en CI : `--frozen-lockfile`) |
+| `pnpm lint`              | ESLint (typescript-eslint strict, règles INV-10)      |
+| `pnpm typecheck`         | `tsc` strict sur packages/ et les Edge Functions      |
+| `pnpm format:check`      | Prettier                                              |
+| `pnpm test`              | Vitest (unitaires)                                    |
+| `pnpm db:start`          | Supabase local (Docker requis)                        |
+| `pnpm db:reset`          | Rejoue toutes les migrations depuis zéro + seed       |
+| `pnpm db:test`           | pgTAP (`supabase/tests/`)                             |
+| `pnpm db:lint`           | Lint SQL Supabase                                     |
+| `pnpm e2e`, `pnpm build` | À partir de M1                                        |
 
 ## Règles non négociables (BLUEPRINT §4, INV-01 à INV-15)
 

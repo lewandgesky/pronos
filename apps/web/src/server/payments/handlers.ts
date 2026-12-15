@@ -33,6 +33,11 @@ export interface PaymentDeps {
     returnUrl: string;
   }): Promise<{ paymentUrl: string }>;
   paymentStatus(orderId: string): Promise<PaymentStatus | null>;
+  /**
+   * Asks the provider again for a pending order (Edge Function payment-verify). Fapshi does not
+   * retry webhooks: the status poll is what settles a payment whose webhook was lost.
+   */
+  verifyPayment(orderId: string): Promise<void>;
   /** fn_claim_payment_session: opens the device session once per confirmed order (§7.6). */
   claimSession(
     orderId: string,
@@ -100,6 +105,7 @@ export async function handleCreatePayment(
 }
 
 const orderIdSchema = z.uuid();
+export const VERIFY_EVERY_SECONDS = 15;
 
 export async function handlePaymentStatus(
   deps: PaymentDeps,
@@ -110,8 +116,20 @@ export async function handlePaymentStatus(
   if (!orderIdSchema.safeParse(orderId).success) return fail(400, 'invalid_request');
   if (!(await deps.rateLimit(`status:ip:${ip ?? 'unknown'}`, 30, 60)))
     return fail(429, 'rate_limited');
-  const status = await deps.paymentStatus(orderId);
+  let status = await deps.paymentStatus(orderId);
   if (!status) return fail(404, 'not_found');
+  // At most one provider check per order every 15 s (Fapshi: 6 status reads per minute).
+  if (
+    status === 'pending' &&
+    (await deps.rateLimit(`verify:${orderId}`, 1, VERIFY_EVERY_SECONDS))
+  ) {
+    try {
+      await deps.verifyPayment(orderId);
+      status = (await deps.paymentStatus(orderId)) ?? status;
+    } catch {
+      // Provider unreachable: keep answering pending, the next poll tries again.
+    }
+  }
   if (status !== 'confirmed')
     return { status: 200, body: paymentStatusOutputSchema.parse({ status }) };
 

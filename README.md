@@ -30,12 +30,12 @@ corepack pnpm db:test
 
 ## Arborescence
 
-- `packages/shared` : schémas zod (contenu public et admin), i18n, formats, `PaymentProvider`
+- `packages/shared` : schémas zod (contenu public et admin), i18n, formats
 - `packages/ui` : design tokens relevés sur les captures, icônes SVG, carte de tip partagée
 - `packages/config` : tsconfig de base
 - `apps/web` : PWA Next.js (hubs, sections, offres, réglages, service worker)
 - `apps/admin` : espace admin Next.js (connexion + TOTP, pronostics, saisie en lot, règlement des résultats, codes de parrainage, commissions et versements)
-- `relay/` : service de paiement (squelette M0 : `/healthz`, `MockPaymentProvider`, logger expurgé)
+- `supabase/functions` : Edge Functions de paiement Fapshi (`payment-create`, `payment-webhook`, `payment-verify`)
 - `supabase/migrations` : schéma du §6, RLS forcée, cycle de vie des tips, fonctions `admin_*`
 - `supabase/tests` : pgTAP (verrouillage, règles, tips, résultats, audit, cron)
 

@@ -50,7 +50,7 @@
   "payment.error.generic": "Something went wrong. Try again.",
   "payReturn.title": "Payment",
   "payReturn.pending": "Payment being confirmed…",
-  "payReturn.pendingHint": "Approve the payment on your phone if you have not done so yet.",
+  "payReturn.pendingHint": "A payment request was sent to your phone: approve it with your Mobile Money PIN (MTN or Orange). Keep this page open.",
   "payReturn.confirmed": "Payment confirmed, thank you!",
   "payReturn.failed": "The payment did not go through.",
   "payReturn.expired": "The payment time limit has passed.",

@@ -4,7 +4,6 @@ export default defineConfig({
   test: {
     include: [
       'packages/*/src/**/*.test.ts',
-      'relay/src/**/*.test.ts',
       'apps/*/src/**/*.test.ts',
       'supabase/functions/**/*.test.ts',
     ],

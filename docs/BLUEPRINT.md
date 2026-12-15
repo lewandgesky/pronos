@@ -14,6 +14,8 @@
 
 ## 0. Mode d'emploi
 
+> **Amendement du 2026-12-15 — prestataire de paiement.** MoneyFusion et le relais à IP fixe (§9) sont remplacés par **Fapshi en paiement direct** (`direct-pay` : la demande Mobile Money arrive sur le téléphone, sans page de paiement). Les Edge Functions appellent Fapshi directement (`payment-create`, `payment-webhook` protégé par le secret `x-wh-secret`, `payment-verify` appelé pendant le sondage du statut, car Fapshi ne renvoie pas les webhooks). Le corps du webhook n'est jamais cru : le statut est relu chez Fapshi (INV-05). Fapshi garde 3 % : le montant payé reste comparé au prix de l'offre, le net reçu est stocké (`payments.net_amount_xaf`) et **les pourcentages des créateurs s'appliquent au net** ; les forfaits ambassadeurs sont inchangés. Toutes les mentions de MoneyFusion, du relais, de `RELAY_SHARED_SECRET` et de `MONEYFUSION_API_KEY` ci-dessous sont caduques ; voir `docs/OPEN_QUESTIONS.md` (Q-43 à Q-47) et `docs/runbooks/fapshi.md`.
+
 Ce document est la **source de vérité technique**. Il remplace l'improvisation : l'agent IA construit ce qui est écrit ici, dans l'ordre indiqué, avec les tests indiqués. Les mots **DOIT**, **NE DOIT PAS** et **DEVRAIT** ont le sens des normes RFC (obligatoire, interdit, recommandé).
 
 - **Priorité en cas de conflit** : Blueprint pour la technique, cahier des charges v3.0 pour le produit et le business. Si un point n'est couvert nulle part ou reste ambigu, l'agent **s'arrête et pose la question** (§15) au lieu d'inventer.
@@ -502,6 +504,8 @@ Toute route a un **schéma zod d'entrée et de sortie** dans `packages/shared`, 
 Toute action admin passe par une fonction `admin_*` qui (1) vérifie rôle et MFA, (2) exécute, (3) écrit l'audit avec valeurs avant et après, dans la même transaction (INV-07, INV-14).
 
 ## 9. Service relais de paiement (VPS à IP fixe)
+
+> **Caduc depuis le 2026-12-15** : remplacé par Fapshi en paiement direct, sans relais (voir l'amendement du §0).
 
 ```ts
 export interface CreatePaymentInput {

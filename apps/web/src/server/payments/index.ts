@@ -8,7 +8,7 @@ import type { PaymentDeps } from './handlers.ts';
 
 /**
  * Real adapters for the payment routes (server only). Database: service_role RPCs. Provider: the
- * Edge Function payment-create, called with the service key (it then calls the relay, signed).
+ * Edge Functions payment-create and payment-verify (Fapshi), called with the service key.
  * Returns null in the local in-memory mode, where payments are unavailable.
  */
 let client: SupabaseClient | undefined;
@@ -68,6 +68,15 @@ export function getPaymentDeps(): PaymentDeps | null {
       const res = await db.rpc('fn_payment_status', { p_order: orderId });
       if (res.error) throw new Error('status read failed');
       return paymentStatusSchema.nullable().parse(res.data as unknown);
+    },
+    verifyPayment: async (orderId) => {
+      const res = await fetch(`${url}/functions/v1/payment-verify`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', authorization: `Bearer ${key}` },
+        body: JSON.stringify({ orderId }),
+        signal: AbortSignal.timeout(10_000),
+      });
+      if (!res.ok) throw new Error('verification unavailable');
     },
     claimSession: (orderId, label) => claimPaymentSession(orderId, label),
     returnUrl: (orderId) => `${appUrl}/pay/return?order=${orderId}`,

@@ -1,12 +1,12 @@
 import { expect, test } from '@playwright/test';
 
 /**
- * End to end with the mock provider, against the full local stack (Supabase with Edge Functions,
- * relay in mock mode, web on Supabase). Run with playwright.payments.config.ts (CI job "e2e", or
- * locally once Docker is installed).
+ * End to end with the Fapshi mock (PAYMENT_PROVIDER=mock in the Edge Functions), against the full
+ * local stack (Supabase with Edge Functions, web on Supabase). Run with playwright.payments.config.ts
+ * (CI job "e2e", or locally once Docker is installed).
  *
- * T-15 (§12): payment (mock) -> webhook -> relay re-verification -> signed event ->
- * fn_confirm_payment -> session claimed on this device -> VIP unlocked -> tip with watermark.
+ * T-15 (§12): direct pay (mock, approved at once) -> return page polls -> payment-verify asks the
+ * provider -> fn_confirm_payment -> session claimed on this device -> VIP unlocked -> watermark.
  * The creator link part of T-15 arrives with referrals (M5).
  */
 const CANARY = 'CANARY_VIP_7f3a';
@@ -17,13 +17,11 @@ test('T-15: mock payment unlocks VIP on this device, tips carry the watermark', 
 }) => {
   await page.goto('/package');
   await page.getByLabel(/Hebdomadaire/).check();
-  await page.getByLabel('Numéro Mobile Money (MTN ou Orange)').fill('6 77 00 11 22');
+  // Sandbox test number that always succeeds (docs.fapshi.com, MTN Cameroon).
+  await page.getByLabel('Numéro Mobile Money (MTN ou Orange)').fill('6 70 00 00 00');
   await page.getByRole('button', { name: /Payer 600/ }).click();
 
-  // Relay mock payment page (stands in for the provider's page).
-  await expect(page.getByRole('heading', { name: 'Mock Mobile Money' })).toBeVisible();
-  await page.getByRole('button', { name: 'Pay' }).click();
-
+  // Direct pay: no provider page, the payer approves on the phone while our page waits.
   await expect(page).toHaveURL(/\/pay\/return\?order=[0-9a-f-]{36}$/);
   await expect(page.getByText('Paiement confirmé, merci !')).toBeVisible({ timeout: 60_000 });
   await expect(page.getByText('Accès VIP activé sur cet appareil.')).toBeVisible();
@@ -73,6 +71,15 @@ test('T-04: a forged session cookie gets 401, not content', async ({ browser, ba
   expect(res.status()).toBe(401);
   expect(await res.text()).not.toContain(CANARY);
   await context.close();
+});
+
+test('a declined payment (sandbox failing number) ends as failed', async ({ page }) => {
+  await page.goto('/package');
+  await page.getByLabel(/Hebdomadaire/).check();
+  await page.getByLabel('Numéro Mobile Money (MTN ou Orange)').fill('6 70 00 00 01');
+  await page.getByRole('button', { name: /Payer 600/ }).click();
+  await expect(page).toHaveURL(/\/pay\/return\?order=[0-9a-f-]{36}$/);
+  await expect(page.getByText("Le paiement n'a pas abouti.")).toBeVisible({ timeout: 60_000 });
 });
 
 test('an invalid number is refused before any order is created', async ({ page }) => {

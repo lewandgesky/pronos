@@ -14,7 +14,7 @@ select is_empty(
 );
 
 select results_eq(
-  $$ select code::text, price_xaf, duration_days, plan_weeks from public.plans order by code $$,
+  $$ select code::text, price_xaf, duration_days, plan_weeks from public.plans order by plans.code $$,
   $$ values ('weekly', 600, 7, 1), ('monthly', 2000, 30, 4) $$,
   'plans are seeded with §6.1 values'
 );

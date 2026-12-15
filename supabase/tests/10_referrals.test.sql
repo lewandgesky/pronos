@@ -133,7 +133,7 @@ update public.commissions set available_at = now() - interval '1 minute'
  where payment_order_id = (select id from orders where name = 'a_w1');
 select is(public.fn_sync_frozen(), 4, 'sync-frozen unfreezes when the ambassador is active again');
 select results_eq(
-  $$ select status::text, count(*)::int from public.commissions where code = 'AMBA' group by status $$,
+  $$ select status::text, count(*)::int from public.commissions where code = 'AMBA' group by status order by 1 $$,
   $$ values ('available', 1), ('pending', 3) $$,
   'unfrozen commissions go back to their normal state (available if due, else pending)');
 

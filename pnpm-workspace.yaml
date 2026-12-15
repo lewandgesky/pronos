@@ -1,7 +1,6 @@
 packages:
   - 'apps/*'
   - 'packages/*'
-  - 'relay'
 
 allowBuilds:
   '@swc/core': true

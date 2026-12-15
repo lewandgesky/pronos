@@ -1,123 +1,131 @@
 import { describe, expect, it, vi } from 'vitest';
-import { handlePaymentWebhook, type RelayEvent, type WebhookDb } from './payment-webhook.ts';
-import { signRequest } from './relay-signature.ts';
+import type { CollectProvider, ProviderTransaction } from './fapshi.ts';
+import { handlePaymentWebhook, type WebhookDb } from './payment-webhook.ts';
 
-const SECRET = 'r'.repeat(48);
-const NOW = 1_800_000_000;
+const SECRET = 'w'.repeat(40);
 const ORDER = '00000000-0000-4000-8000-000000000001';
 
-function event(overrides: Record<string, unknown> = {}) {
-  return JSON.stringify({
-    eventId: 'mf:tok_1:confirmed',
-    orderId: ORDER,
-    providerRef: 'tok_1',
-    status: 'confirmed',
+function tx(overrides: Partial<ProviderTransaction> = {}): ProviderTransaction {
+  return {
+    transId: 'tx_1',
+    status: 'SUCCESSFUL',
     amountXaf: 600,
+    netXaf: 582,
+    externalId: ORDER,
+    ...overrides,
+  };
+}
+
+function setup(
+  options: { tx?: ProviderTransaction; confirmResult?: string; statusError?: boolean } = {},
+) {
+  const status = vi.fn(() =>
+    options.statusError ? Promise.reject(new Error('down')) : Promise.resolve(options.tx ?? tx()),
+  );
+  const provider: CollectProvider = { directPay: vi.fn(), status };
+  const recordEvent = vi.fn(() => Promise.resolve(true));
+  const confirm = vi.fn(() => Promise.resolve(options.confirmResult ?? 'confirmed'));
+  const fail = vi.fn(() => Promise.resolve('failed'));
+  const markEvent = vi.fn(() => Promise.resolve());
+  const db: WebhookDb = { recordEvent, confirm, fail, markEvent };
+  return { deps: { secret: SECRET, provider, db }, status, recordEvent, confirm, fail, markEvent };
+}
+
+/** What Fapshi posts: the Transaction object, payer details included. */
+function fapshiBody(overrides: Record<string, unknown> = {}) {
+  return JSON.stringify({
+    transId: 'tx_1',
+    status: 'SUCCESSFUL',
+    amount: 600,
+    revenue: 582,
+    externalId: ORDER,
+    payerName: 'Jean Payeur',
+    email: 'jean@example.com',
     ...overrides,
   });
 }
 
-function fakeDb(options: { confirmResult?: string; confirmError?: boolean } = {}) {
-  const stored: RelayEvent[] = [];
-  const recordEvent = vi.fn((_provider: string, _key: string, payload: RelayEvent) => {
-    stored.push(payload);
-    return Promise.resolve(stored.length === 1);
-  });
-  const confirm = vi.fn(() =>
-    options.confirmError
-      ? Promise.reject(new Error('connection lost'))
-      : Promise.resolve(options.confirmResult ?? 'confirmed'),
-  );
-  const fail = vi.fn(() => Promise.resolve('failed'));
-  const markEvent = vi.fn(() => Promise.resolve());
-  const db: WebhookDb = { recordEvent, confirm, fail, markEvent };
-  return { db, stored, recordEvent, confirm, fail, markEvent };
-}
-
-async function call(body: string, db: WebhookDb, secret = SECRET, at = NOW) {
-  const headers = await signRequest(secret, body, at);
-  return handlePaymentWebhook({ secret: SECRET, db, now: () => NOW }, { body, headers });
-}
-
-describe('payment-webhook Edge Function (§8.2)', () => {
-  it('stores the event and confirms the payment', async () => {
-    const f = fakeDb();
-    const res = await call(event(), f.db);
+describe('payment-webhook Edge Function (Fapshi, §8.2)', () => {
+  it('re-reads the status from Fapshi and confirms with the amount and the net amount', async () => {
+    const s = setup();
+    const res = await handlePaymentWebhook(s.deps, { body: fapshiBody(), secretHeader: SECRET });
     expect(res).toEqual({ status: 200, body: { result: 'confirmed' } });
-    expect(f.confirm).toHaveBeenCalledWith(ORDER, 'tok_1', 600);
-    expect(f.markEvent).toHaveBeenCalledWith('moneyfusion', 'mf:tok_1:confirmed', null);
+    expect(s.status).toHaveBeenCalledWith('tx_1');
+    expect(s.confirm).toHaveBeenCalledWith(ORDER, 'tx_1', 600, 582);
+    expect(s.markEvent).toHaveBeenCalledWith('fapshi', 'tx_1:SUCCESSFUL', null);
   });
 
-  it('T-01: answers 200 to every replay and lets the database stay idempotent', async () => {
-    const f = fakeDb({ confirmResult: 'already_processed' });
+  it('refuses a request without the dashboard secret, before any provider or database call', async () => {
+    const s = setup();
+    for (const secretHeader of [null, '', 'w'.repeat(39), 'x'.repeat(40)]) {
+      const res = await handlePaymentWebhook(s.deps, { body: fapshiBody(), secretHeader });
+      expect(res.status).toBe(401);
+    }
+    expect(s.status).not.toHaveBeenCalled();
+    expect(s.recordEvent).not.toHaveBeenCalled();
+  });
+
+  it('INV-05: never trusts the body, a forged "SUCCESSFUL" with a pending status confirms nothing', async () => {
+    const s = setup({ tx: tx({ status: 'PENDING', netXaf: 0 }) });
+    const res = await handlePaymentWebhook(s.deps, { body: fapshiBody(), secretHeader: SECRET });
+    expect(res.body).toEqual({ result: 'pending' });
+    expect(s.confirm).not.toHaveBeenCalled();
+  });
+
+  it('fails the order on FAILED and EXPIRED', async () => {
+    for (const status of ['FAILED', 'EXPIRED'] as const) {
+      const s = setup({ tx: tx({ status, netXaf: 0 }) });
+      const res = await handlePaymentWebhook(s.deps, {
+        body: fapshiBody({ status }),
+        secretHeader: SECRET,
+      });
+      expect(res.body).toEqual({ result: 'failed' });
+      expect(s.fail).toHaveBeenCalledWith(ORDER, 'tx_1');
+    }
+  });
+
+  it('T-01: answers 200 to every replay; the database stays idempotent', async () => {
+    const s = setup({ confirmResult: 'already_processed' });
     for (let i = 0; i < 10; i += 1) {
-      const res = await call(event(), f.db);
+      const res = await handlePaymentWebhook(s.deps, { body: fapshiBody(), secretHeader: SECRET });
       expect(res.status).toBe(200);
     }
-    expect(f.recordEvent).toHaveBeenCalledTimes(10);
   });
 
-  it('marks a failed payment as failed', async () => {
-    const f = fakeDb();
-    const res = await call(event({ status: 'failed', eventId: 'mf:tok_1:failed' }), f.db);
-    expect(res.body).toEqual({ result: 'failed' });
-    expect(f.fail).toHaveBeenCalledWith(ORDER, 'tok_1');
-    expect(f.confirm).not.toHaveBeenCalled();
+  it('INV-03: stores only the transaction id and the announced status, not the payer details', async () => {
+    const s = setup();
+    await handlePaymentWebhook(s.deps, { body: fapshiBody(), secretHeader: SECRET });
+    expect(s.recordEvent).toHaveBeenCalledWith('fapshi', 'tx_1:SUCCESSFUL', {
+      transId: 'tx_1',
+      status: 'SUCCESSFUL',
+    });
   });
 
-  it('records a pending notification without changing anything', async () => {
-    const f = fakeDb();
-    const res = await call(event({ status: 'pending', eventId: 'mf:tok_1:pending' }), f.db);
-    expect(res.body).toEqual({ result: 'pending' });
-    expect(f.confirm).not.toHaveBeenCalled();
-    expect(f.fail).not.toHaveBeenCalled();
+  it('records an anomaly code for an unexpected database answer', async () => {
+    const s = setup({ confirmResult: 'amount_mismatch' });
+    const res = await handlePaymentWebhook(s.deps, { body: fapshiBody(), secretHeader: SECRET });
+    expect(res.status).toBe(200);
+    expect(s.markEvent).toHaveBeenCalledWith('fapshi', 'tx_1:SUCCESSFUL', 'amount_mismatch');
   });
 
-  it('T-02: an amount mismatch is acknowledged (200) but never activates', async () => {
-    const f = fakeDb({ confirmResult: 'amount_mismatch' });
-    const res = await call(event({ amountXaf: 500 }), f.db);
-    expect(res).toEqual({ status: 200, body: { result: 'amount_mismatch' } });
-    expect(f.markEvent).toHaveBeenCalledWith(
-      'moneyfusion',
-      'mf:tok_1:confirmed',
-      'amount_mismatch',
-    );
+  it('ignores a transaction that carries no order id of ours', async () => {
+    const s = setup({ tx: tx({ externalId: null }) });
+    const res = await handlePaymentWebhook(s.deps, { body: fapshiBody(), secretHeader: SECRET });
+    expect(res.body).toEqual({ result: 'unknown_order' });
+    expect(s.confirm).not.toHaveBeenCalled();
   });
 
-  it('refuses an unsigned or badly signed call (401) before touching the database', async () => {
-    const f = fakeDb();
-    const res = await call(event(), f.db, 'x'.repeat(48));
-    expect(res.status).toBe(401);
-    expect(f.recordEvent).not.toHaveBeenCalled();
+  it('rejects malformed bodies', async () => {
+    const s = setup();
+    for (const body of ['nope', '{}', JSON.stringify({ transId: 'a b' })]) {
+      const res = await handlePaymentWebhook(s.deps, { body, secretHeader: SECRET });
+      expect(res.status).toBe(400);
+    }
   });
 
-  it('refuses a stale signed call (older than 5 minutes)', async () => {
-    const f = fakeDb();
-    expect((await call(event(), f.db, SECRET, NOW - 301)).status).toBe(401);
-  });
-
-  it('INV-03: refuses any payload carrying extra fields such as a phone number', async () => {
-    const f = fakeDb();
-    const res = await call(event({ numeroSend: '+237677123456' }), f.db);
-    expect(res.status).toBe(400);
-    expect(f.stored).toEqual([]);
-  });
-
-  it.each([
-    [{ amountXaf: 600.5 }],
-    [{ amountXaf: -1 }],
-    [{ orderId: 'nope' }],
-    [{ status: 'paid' }],
-    [{ providerRef: '' }],
-  ])('rejects an invalid event %j with 400', async (overrides) => {
-    const f = fakeDb();
-    expect((await call(event(overrides), f.db)).status).toBe(400);
-  });
-
-  it('answers 500 on a database error so the relay retries', async () => {
-    const f = fakeDb({ confirmError: true });
-    const res = await call(event(), f.db);
+  it('answers 500 when Fapshi cannot be reached (the status poll settles it later)', async () => {
+    const s = setup({ statusError: true });
+    const res = await handlePaymentWebhook(s.deps, { body: fapshiBody(), secretHeader: SECRET });
     expect(res.status).toBe(500);
-    expect(JSON.stringify(res.body)).not.toContain('connection lost');
   });
 });

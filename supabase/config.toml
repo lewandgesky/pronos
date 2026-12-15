@@ -36,14 +36,19 @@ enroll_enabled = true
 verify_enabled = true
 
 # Edge Functions (M3). Secrets come from supabase/functions/.env locally (gitignored) and from
-# `supabase secrets set` in staging/production: RELAY_SHARED_SECRET, RELAY_URL.
+# `supabase secrets set` in staging/production: PAYMENT_PROVIDER, FAPSHI_ENV, FAPSHI_API_USER,
+# FAPSHI_API_KEY, FAPSHI_WEBHOOK_SECRET (docs/runbooks/fapshi.md).
 [edge_runtime]
 enabled = true
 
-# Called by the relay only: authenticated by the relay HMAC signature, not by a Supabase JWT.
+# Called by Fapshi only: authenticated by the dashboard secret (x-wh-secret), not by a Supabase JWT.
 [functions.payment-webhook]
 verify_jwt = false
 
 # Called by the web BFF only: authenticated by an explicit service-key comparison.
 [functions.payment-create]
+verify_jwt = false
+
+# Called by the web BFF only (status poll): authenticated by an explicit service-key comparison.
+[functions.payment-verify]
 verify_jwt = false

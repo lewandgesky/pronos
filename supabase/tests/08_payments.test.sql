@@ -17,7 +17,7 @@ insert into orders select 'w1', order_id from public.fn_create_payment(pg_temp.p
 select results_eq(
   $$ select status::text, amount_xaf, plan::text, provider from public.payments
      where order_id = (select id from orders where name = 'w1') $$,
-  $$ values ('pending', 600, 'weekly', 'moneyfusion') $$,
+  $$ values ('pending', 600, 'weekly', 'fapshi') $$,
   'fn_create_payment creates a pending order with the amount of the plan'
 );
 select throws_ok($$ select * from public.fn_create_payment(pg_temp.phone(1), 'weekly', null, 'unknown_provider') $$,

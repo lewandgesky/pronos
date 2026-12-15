@@ -3,16 +3,14 @@
 // function in config.toml because the check is an explicit constant-time key comparison.
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import { handlePaymentCreate } from '../_shared/payment-create.ts';
+import { providerFromEnv } from '../_shared/provider-from-env.ts';
 
 const url = Deno.env.get('SUPABASE_URL');
 const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
-const relaySecret = Deno.env.get('RELAY_SHARED_SECRET');
-const relayUrl = Deno.env.get('RELAY_URL');
-if (!url || !serviceKey || !relaySecret || relaySecret.length < 32 || !relayUrl) {
-  throw new Error(
-    'payment-create: missing SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, RELAY_SHARED_SECRET or RELAY_URL',
-  );
+if (!url || !serviceKey) {
+  throw new Error('payment-create: missing SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY');
 }
+const provider = providerFromEnv((name) => Deno.env.get(name));
 
 const db = createClient(url, serviceKey, {
   auth: { persistSession: false, autoRefreshToken: false },
@@ -26,9 +24,7 @@ Deno.serve(async (req) => {
   const res = await handlePaymentCreate(
     {
       serviceKey,
-      relaySecret,
-      relayUrl,
-      fetch,
+      provider,
       attachProviderRef: async (orderId: string, providerRef: string) => {
         const { error } = await db.rpc('fn_attach_provider_ref', {
           p_order: orderId,

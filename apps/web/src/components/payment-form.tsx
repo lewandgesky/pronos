@@ -20,7 +20,8 @@ const KNOWN_ERRORS = [
 type KnownError = (typeof KNOWN_ERRORS)[number];
 
 /**
- * Offer choice + Mobile Money number + promo code, then redirect to the provider's payment page.
+ * Offer choice + Mobile Money number + promo code, then Fapshi pushes the Mobile Money
+ * prompt to the phone and we go to the waiting page (/pay/return), which polls the status.
  * The amount is never sent: the server reads it from `plans` (INV-05).
  */
 export function PaymentForm({

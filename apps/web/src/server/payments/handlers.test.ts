@@ -23,6 +23,7 @@ function deps(overrides: Partial<PaymentDeps> = {}) {
     createOrder,
     requestProvider,
     paymentStatus: vi.fn(() => Promise.resolve('pending' as const)),
+    verifyPayment: vi.fn(() => Promise.resolve()),
     claimSession: vi.fn(() =>
       Promise.resolve({ result: 'not_confirmed' as const, sessionId: null }),
     ),
@@ -152,6 +153,51 @@ describe('GET /api/payments/{id}/status (§8.1)', () => {
         )
       ).status,
     ).toBe(429);
+  });
+});
+
+describe('provider check while the order is pending (Fapshi, no webhook retries)', () => {
+  it('asks the provider at most once per order every 15 s, then returns the new status', async () => {
+    const paymentStatus = vi
+      .fn<() => Promise<'pending' | 'confirmed'>>()
+      .mockResolvedValueOnce('pending')
+      .mockResolvedValueOnce('confirmed');
+    const verifyPayment = vi.fn(() => Promise.resolve());
+    const claimSession = vi.fn(() =>
+      Promise.resolve({
+        result: 'created' as const,
+        sessionId: '00000000-0000-4000-8000-0000000000a1',
+      }),
+    );
+    const { d, rateLimit } = deps({ paymentStatus, verifyPayment, claimSession });
+    const res = await handlePaymentStatus(d, ORDER, null);
+    expect(rateLimit).toHaveBeenCalledWith(`verify:${ORDER}`, 1, 15);
+    expect(verifyPayment).toHaveBeenCalledWith(ORDER);
+    expect(res.body).toEqual({ status: 'confirmed', access: 'granted' });
+  });
+
+  it('does not call the provider when the throttle says no', async () => {
+    const verifyPayment = vi.fn(() => Promise.resolve());
+    const rateLimit = vi.fn((key: string) => Promise.resolve(!key.startsWith('verify:')));
+    const { d } = deps({ verifyPayment, rateLimit });
+    const res = await handlePaymentStatus(d, ORDER, null);
+    expect(verifyPayment).not.toHaveBeenCalled();
+    expect(res.body).toEqual({ status: 'pending' });
+  });
+
+  it('stays pending when the provider is unreachable', async () => {
+    const { d } = deps({ verifyPayment: vi.fn(() => Promise.reject(new Error('down'))) });
+    expect((await handlePaymentStatus(d, ORDER, null)).body).toEqual({ status: 'pending' });
+  });
+
+  it('does not ask the provider about a settled order', async () => {
+    const verifyPayment = vi.fn(() => Promise.resolve());
+    const { d } = deps({
+      paymentStatus: vi.fn(() => Promise.resolve('failed' as const)),
+      verifyPayment,
+    });
+    await handlePaymentStatus(d, ORDER, null);
+    expect(verifyPayment).not.toHaveBeenCalled();
   });
 });
 
