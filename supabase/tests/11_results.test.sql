@@ -5,6 +5,11 @@ create extension if not exists pgtap with schema extensions;
 
 select plan(29);
 
+-- The seed ships settled demo tips (Old tips view, e2e). Set them aside so the counts below only
+-- see this test's tickets (rolled back at the end).
+update public.tips set status = 'cancelled', cancelled_reason = 'test isolation'
+ where status = 'published' and result in ('won', 'lost', 'void');
+
 insert into auth.users (id, email) values
   ('00000000-0000-4000-a000-000000000001', 'super@test.local'),
   ('00000000-0000-4000-a000-000000000002', 'editor@test.local'),
