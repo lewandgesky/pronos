@@ -30,14 +30,14 @@ select results_eq(
 );
 
 select results_eq(
-  $ select schedule, command from cron.job where jobname = 'expiry-reminders' $,
-  $ values ('0 16 * * *'::text, 'select public.fn_queue_expiry_reminders()'::text) $,
+  $$ select schedule, command from cron.job where jobname = 'expiry-reminders' $$,
+  $$ values ('0 16 * * *'::text, 'select public.fn_queue_expiry_reminders()'::text) $$,
   '§7.7: expiry-reminders runs daily at 17:00 Africa/Douala (16:00 UTC)'
 );
 
 select results_eq(
-  $ select schedule from cron.job where jobname = 'push-dispatch' $,
-  $ values ('* * * * *'::text) $,
+  $$ select schedule from cron.job where jobname = 'push-dispatch' $$,
+  $$ values ('* * * * *'::text) $$,
   'M7: push-dispatch runs every minute'
 );
 
