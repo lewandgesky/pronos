@@ -57,20 +57,13 @@ test('T-15: mock payment unlocks VIP on this device, tips carry the watermark', 
   await expect(page.getByText('Cet appareil')).toBeVisible();
 });
 
-test('T-04: a forged session cookie gets 401, not content', async ({ browser, baseURL }) => {
-  const context = await browser.newContext();
-  await context.addCookies([
-    {
-      name: '__Host-session',
-      value: 'eyJhbGciOiJub25lIn0.e30.',
-      url: baseURL ?? 'http://localhost:3200',
-      secure: true,
-    },
-  ]);
-  const res = await context.request.get('/api/tips?section=special-vip');
+test('T-04: a forged session cookie gets 401, not content', async ({ request }) => {
+  // Sent as a raw header: the browser refuses to store a Secure __Host- cookie for http://localhost.
+  const res = await request.get('/api/tips?section=special-vip', {
+    headers: { cookie: '__Host-session=eyJhbGciOiJub25lIn0.e30.' },
+  });
   expect(res.status()).toBe(401);
   expect(await res.text()).not.toContain(CANARY);
-  await context.close();
 });
 
 test('a declined payment (sandbox failing number) ends as failed', async ({ page }) => {
@@ -86,7 +79,10 @@ test('an invalid number is refused before any order is created', async ({ page }
   await page.goto('/package');
   await page.getByLabel('Numéro Mobile Money (MTN ou Orange)').fill('0707070707');
   await page.getByRole('button', { name: /Payer/ }).click();
-  await expect(page.getByRole('alert')).toContainText('numéro mobile camerounais');
+  // Next.js adds its own route announcer (role alert): target ours by its text.
+  await expect(
+    page.getByRole('alert').filter({ hasText: 'numéro mobile camerounais' }),
+  ).toBeVisible();
 });
 
 test('the status of an unknown order is a 404', async ({ request }) => {
