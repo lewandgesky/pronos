@@ -44,7 +44,7 @@ jobs:
       - name: Link the project
         run: supabase link --project-ref "$PROJECT_REF" --password "$SUPABASE_DB_PASSWORD"
       - name: Pending migrations (dry run)
-        run: supabase db push --dry-run --password "$SUPABASE_DB_PASSWORD"
+        run: supabase db push --dry-run --remote "$SUPABASE_DB_PASSWORD"
       - name: Apply the migrations
         if: ${{ inputs.apply }}
         run: supabase db push --yes --password "$SUPABASE_DB_PASSWORD"
