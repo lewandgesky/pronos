@@ -148,6 +148,18 @@ jobs:
                  between interval '6 days 23 hours' and interval '7 days 1 hour';
           SQL
           grep -qx t /tmp/activation.txt
+      # M8: the weekly export can be restored (decrypt, manifest, reload, same checksums).
+      - name: Restore test (encrypted export, reload, identical checksums)
+        run: |
+          psql "$DB_URL" -v ON_ERROR_STOP=1 -q <<'SQL'
+          insert into public.referral_codes (code, owner_name, kind, first_pct, renewal_pct, cap_weeks)
+            values ('BACKUP', 'Restore test', 'creator', 25, 10, 6) on conflict do nothing;
+          select public.fn_attach_provider_ref(o.order_id, 'restore_test_tx')
+            from public.fn_create_payment(decode(repeat('be', 32), 'hex'), 'weekly', 'BACKUP', 'mock') o;
+          select public.fn_confirm_payment(order_id, 'restore_test_tx', 600, 582)
+            from public.payments where provider_ref = 'restore_test_tx';
+          SQL
+          scripts/backup/restore-test.sh
       - name: Web server log on failure
         if: failure()
         run: tail -100 /tmp/web-load.log || true
