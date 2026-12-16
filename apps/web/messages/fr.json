@@ -121,5 +121,13 @@
   "push.error": "Impossible d’activer les notifications. Réessayez.",
   "push.ios.step1": "Sur iPhone, touchez le bouton Partager de Safari.",
   "push.ios.step2": "Choisissez « Sur l’écran d’accueil », puis « Ajouter ».",
-  "push.ios.step3": "Ouvrez l’app depuis sa nouvelle icône et revenez ici pour activer les notifications."
+  "push.ios.step3": "Ouvrez l’app depuis sa nouvelle icône et revenez ici pour activer les notifications.",
+  "install.title": "Installez l’app sur votre téléphone",
+  "install.body": "Accès en un geste depuis l’écran d’accueil, même avec une connexion faible, et les alertes des nouveaux pronos.",
+  "install.cta": "Installer",
+  "install.later": "Plus tard",
+  "install.ios.step1": "Touchez le bouton Partager de Safari (le carré avec une flèche vers le haut).",
+  "install.ios.step2": "Choisissez « Sur l’écran d’accueil ».",
+  "install.ios.step3": "Touchez « Ajouter » : l’icône apparaît sur votre écran d’accueil.",
+  "install.ios.done": "J’ai compris"
 }

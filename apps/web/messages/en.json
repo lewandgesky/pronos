@@ -121,5 +121,13 @@
   "push.error": "Notifications could not be turned on. Try again.",
   "push.ios.step1": "On iPhone, tap the Share button in Safari.",
   "push.ios.step2": "Choose “Add to Home Screen”, then “Add”.",
-  "push.ios.step3": "Open the app from its new icon and come back here to turn notifications on."
+  "push.ios.step3": "Open the app from its new icon and come back here to turn notifications on.",
+  "install.title": "Install the app on your phone",
+  "install.body": "One tap from your home screen, even on a weak connection, plus alerts for new tips.",
+  "install.cta": "Install",
+  "install.later": "Later",
+  "install.ios.step1": "Tap Safari’s Share button (the square with an arrow pointing up).",
+  "install.ios.step2": "Choose “Add to Home Screen”.",
+  "install.ios.step3": "Tap “Add”: the icon appears on your home screen.",
+  "install.ios.done": "Got it"
 }
