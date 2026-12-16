@@ -1,0 +1,55 @@
+name: Deploy Supabase
+
+# Manual only (Actions tab -> "Deploy Supabase" -> Run workflow), usable from a phone.
+# Applies the migrations and deploys the payment Edge Functions to the hosted project.
+# Never pushes the seed (demo data and the VIP canary stay local/CI only).
+# Repository secrets (Settings -> Secrets and variables -> Actions):
+#   SUPABASE_ACCESS_TOKEN  personal access token (supabase.com -> Account -> Access Tokens)
+#   SUPABASE_DB_PASSWORD   database password chosen when the project was created
+# Function secrets (Fapshi keys, webhook secret) are set in the Supabase dashboard, not here:
+# see docs/runbooks/fapshi.md.
+on:
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: 'Apply for real (unchecked = dry run: only lists the pending migrations)'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-supabase
+  cancel-in-progress: false
+
+env:
+  PROJECT_REF: jkzxmlvfvbbvxpksaikf
+  SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+  SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+
+jobs:
+  deploy:
+    name: Migrations and Edge Functions
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - name: Check the repository secrets
+        run: |
+          test -n "$SUPABASE_ACCESS_TOKEN" || { echo "::error::missing secret SUPABASE_ACCESS_TOKEN"; exit 1; }
+          test -n "$SUPABASE_DB_PASSWORD" || { echo "::error::missing secret SUPABASE_DB_PASSWORD"; exit 1; }
+      - name: Link the project
+        run: supabase link --project-ref "$PROJECT_REF" --password "$SUPABASE_DB_PASSWORD"
+      - name: Pending migrations (dry run)
+        run: supabase db push --dry-run --password "$SUPABASE_DB_PASSWORD"
+      - name: Apply the migrations
+        if: ${{ inputs.apply }}
+        run: supabase db push --yes --password "$SUPABASE_DB_PASSWORD"
+      - name: Deploy the payment Edge Functions
+        if: ${{ inputs.apply }}
+        run: >-
+          supabase functions deploy payment-create payment-webhook payment-verify
+          --project-ref "$PROJECT_REF" --yes

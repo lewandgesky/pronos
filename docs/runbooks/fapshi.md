@@ -22,7 +22,10 @@ officielle (docs.fapshi.com, lue le 2026-12-15). Décisions : `docs/OPEN_QUESTIO
 3. Définir un **secret de webhook** de 32 caractères ou plus (par exemple la sortie de
    `openssl rand -hex 32`). Le tableau de bord ne permet pas de revoir un secret déjà défini : le
    noter dans le gestionnaire de mots de passe.
-4. Donner les secrets aux Edge Functions (PowerShell, dans le dossier `pronostics`) :
+4. Donner les secrets aux Edge Functions. **Depuis un téléphone** : tableau de bord Supabase →
+   Edge Functions → Secrets, ajouter `PAYMENT_PROVIDER=fapshi`, `FAPSHI_ENV=sandbox`,
+   `FAPSHI_API_USER`, `FAPSHI_API_KEY`, `FAPSHI_WEBHOOK_SECRET`. **Depuis un ordinateur**
+   (PowerShell, dans le dossier `pronostics`) :
 
    ```powershell
    supabase secrets set PAYMENT_PROVIDER=fapshi FAPSHI_ENV=sandbox
@@ -32,7 +35,9 @@ officielle (docs.fapshi.com, lue le 2026-12-15). Décisions : `docs/OPEN_QUESTIO
    supabase secrets set FAPSHI_API_USER=<apiuser> FAPSHI_API_KEY=<apikey> FAPSHI_WEBHOOK_SECRET=<secret>
    ```
 
-5. Déployer les fonctions :
+5. Déployer les fonctions. **Depuis un téléphone** : GitHub → Actions → « Deploy Supabase » →
+   Run workflow (cocher « Apply » ; il faut les secrets `SUPABASE_ACCESS_TOKEN` et
+   `SUPABASE_DB_PASSWORD` dans le dépôt). **Depuis un ordinateur** :
 
    ```powershell
    supabase functions deploy payment-create payment-webhook payment-verify
