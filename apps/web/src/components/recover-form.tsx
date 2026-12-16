@@ -1,6 +1,12 @@
 'use client';
 
-import { apiErrorSchema, createTranslator, recoverStartOutputSchema } from '@pronostics/shared';
+import {
+  apiErrorSchema,
+  createTranslator,
+  recoverStartOutputSchema,
+  CSRF_HEADER,
+  CSRF_HEADER_VALUE,
+} from '@pronostics/shared';
 import Link from 'next/link';
 import { useState } from 'react';
 import type { Messages } from '../i18n/messages.ts';
@@ -29,7 +35,7 @@ export function RecoverForm({ messages }: { messages: Messages }) {
   const post = (url: string, body: unknown) =>
     fetch(url, {
       method: 'POST',
-      headers: { 'content-type': 'application/json' },
+      headers: { 'content-type': 'application/json', [CSRF_HEADER]: CSRF_HEADER_VALUE },
       body: JSON.stringify(body),
     });
 

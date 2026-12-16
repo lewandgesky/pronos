@@ -1,6 +1,6 @@
 'use client';
 
-import { createTranslator } from '@pronostics/shared';
+import { createTranslator, CSRF_HEADER, CSRF_HEADER_VALUE } from '@pronostics/shared';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import type { Messages } from '../i18n/messages.ts';
@@ -85,7 +85,7 @@ export function NotificationsPanel({
       });
       const res = await fetch('/api/push/subscribe', {
         method: 'POST',
-        headers: { 'content-type': 'application/json' },
+        headers: { 'content-type': 'application/json', [CSRF_HEADER]: CSRF_HEADER_VALUE },
         body: JSON.stringify({ subscription: subscription.toJSON(), platform: platform() }),
       });
       if (!res.ok) {
@@ -107,7 +107,7 @@ export function NotificationsPanel({
       if (subscription) {
         await fetch('/api/push/unsubscribe', {
           method: 'POST',
-          headers: { 'content-type': 'application/json' },
+          headers: { 'content-type': 'application/json', [CSRF_HEADER]: CSRF_HEADER_VALUE },
           body: JSON.stringify({ endpoint: subscription.endpoint }),
         });
         await subscription.unsubscribe();

@@ -14,6 +14,8 @@ export default tseslint.config(
       '**/test-results/**',
       '**/next-env.d.ts',
       '**/lighthouserc.cjs',
+      // Plain browser script served as is (PWA install capture, 5 lines, reviewed by hand).
+      'apps/web/public/pwa-capture.js',
       'scripts/**',
       '**/scripts/**',
       'supabase/migrations/**',

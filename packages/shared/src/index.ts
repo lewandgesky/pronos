@@ -14,3 +14,4 @@ export * from './api/referrals.ts';
 export * from './api/track-record.ts';
 export * from './tip-days.ts';
 export * from './api/push.ts';
+export * from './security-headers.ts';

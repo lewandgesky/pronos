@@ -303,3 +303,21 @@ a {
     align-items: start;
   }
 }
+
+/* M8: utility classes replacing inline style attributes (strict CSP, no 'unsafe-inline'). */
+.fieldset-bare {
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+.list-bare {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.align-end {
+  align-self: end;
+}
+.page-title--on-accent {
+  color: var(--color-tab-active-text);
+}

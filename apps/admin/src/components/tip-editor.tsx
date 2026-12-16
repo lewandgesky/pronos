@@ -196,7 +196,7 @@ export function TipEditor({
           </label>
         </div>
 
-        <fieldset className="stack" style={{ border: 0, padding: 0, margin: 0 }}>
+        <fieldset className="stack fieldset-bare">
           <legend className="field">{t('editor.legs')}</legend>
           {legs.map((leg, index) => (
             <div className="leg stack" key={index}>
@@ -385,8 +385,7 @@ export function TipEditor({
           </label>
           <button
             type="button"
-            className="button button--ghost"
-            style={{ alignSelf: 'end' }}
+            className="button button--ghost align-end"
             disabled={pending}
             onClick={() => {
               submit('schedule');
@@ -398,9 +397,7 @@ export function TipEditor({
       </div>
 
       <section className="preview stack" aria-label={t('editor.preview')}>
-        <h2 className="page-title" style={{ color: 'var(--color-tab-active-text)' }}>
-          {t('editor.preview')}
-        </h2>
+        <h2 className="page-title page-title--on-accent">{t('editor.preview')}</h2>
         {preview ? (
           <TipCard tip={preview} t={t} locale={locale} />
         ) : (
