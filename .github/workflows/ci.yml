@@ -89,6 +89,7 @@ jobs:
           WEBHOOK_SECRET=$(openssl rand -hex 32)
           PEPPER=$(openssl rand -hex 32)
           echo "::add-mask::$WEBHOOK_SECRET"
+          echo "FAPSHI_WEBHOOK_SECRET=$WEBHOOK_SECRET" >> "$GITHUB_ENV"
           echo "::add-mask::$PEPPER"
           echo "PHONE_HMAC_PEPPER=$PEPPER" >> "$GITHUB_ENV"
           for name in JWT_SIGNING_SECRET WATERMARK_SECRET; do
@@ -103,6 +104,8 @@ jobs:
         run: |
           supabase status -o json > /tmp/supabase.json
           echo "SUPABASE_URL=$(jq -r '.API_URL' /tmp/supabase.json)" >> "$GITHUB_ENV"
+          echo "::add-mask::$(jq -r '.DB_URL' /tmp/supabase.json)"
+          echo "DB_URL=$(jq -r '.DB_URL' /tmp/supabase.json)" >> "$GITHUB_ENV"
           echo "::add-mask::$(jq -r '.SERVICE_ROLE_KEY' /tmp/supabase.json)"
           echo "SUPABASE_SERVICE_ROLE_KEY=$(jq -r '.SERVICE_ROLE_KEY' /tmp/supabase.json)" >> "$GITHUB_ENV"
       - run: pnpm --filter @pronostics/web build
@@ -116,3 +119,35 @@ jobs:
         run: pnpm --filter @pronostics/web lhci
       - name: Mock payment end to end (Fapshi direct pay mock, T-01 activation path)
         run: pnpm --filter @pronostics/web e2e:payments
+      # M8 (Q-48): load targets on the same local stack, Fapshi mock, never the real provider.
+      - uses: grafana/setup-k6-action@v1
+      - name: Start the web server for the load tests
+        run: |
+          (cd apps/web && CONTENT_SOURCE=supabase PUBLIC_APP_URL=http://localhost:3300 \
+            node node_modules/next/dist/bin/next start -p 3300 > /tmp/web-load.log 2>&1 &)
+          for i in $(seq 1 30); do curl -sf http://localhost:3300/api/sections > /dev/null && exit 0; sleep 2; done
+          cat /tmp/web-load.log; exit 1
+      - name: Load — cached tips read (200 req/s, p95 < 300 ms)
+        run: k6 run load/tips.js
+      - name: Load — payment creation (20/s, p95 < 800 ms)
+        run: k6 run load/payments.js
+      - name: Load — webhook replay (50/s, p95 < 500 ms, one activation)
+        env:
+          FUNCTIONS_URL: ${{ env.SUPABASE_URL }}/functions/v1
+        run: |
+          k6 run load/webhook.js 2>&1 | tee /tmp/k6-webhook.log
+          test "${PIPESTATUS[0]}" = 0
+          ORDER=$(grep -o 'LOAD_WEBHOOK_ORDER=[0-9a-f-]*' /tmp/k6-webhook.log | head -1 | cut -d= -f2)
+          test -n "$ORDER"
+          psql "$DB_URL" -v ON_ERROR_STOP=1 -v order="$ORDER" -tA <<'SQL' | tee /tmp/activation.txt
+          select (select count(*) from public.webhook_events
+                   where dedupe_key = 'mock_ok_600_' || :'order' || ':SUCCESSFUL') = 1
+             and (select s.expires_at - p.confirmed_at
+                    from public.payments p join public.subscriptions s using (phone_hash)
+                   where p.order_id = :'order'::uuid and p.status = 'confirmed')
+                 between interval '6 days 23 hours' and interval '7 days 1 hour';
+          SQL
+          grep -qx t /tmp/activation.txt
+      - name: Web server log on failure
+        if: failure()
+        run: tail -100 /tmp/web-load.log || true

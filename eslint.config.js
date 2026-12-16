@@ -16,6 +16,8 @@ export default tseslint.config(
       '**/lighthouserc.cjs',
       // Plain browser script served as is (PWA install capture, 5 lines, reviewed by hand).
       'apps/web/public/pwa-capture.js',
+      // k6 scripts run in k6's own JavaScript runtime, not Node.
+      'load/**',
       'scripts/**',
       '**/scripts/**',
       'supabase/migrations/**',
