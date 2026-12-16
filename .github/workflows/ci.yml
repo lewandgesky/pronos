@@ -32,6 +32,8 @@ jobs:
       - run: pnpm build
       - name: T-05 build half (no VIP canary in any build artifact)
         run: pnpm check:canary
+      - name: T-21 no secret in the client bundles
+        run: node scripts/check-client-secrets.mjs
       - name: Dependency audit (blocking on high and critical)
         run: pnpm audit --audit-level high
 
@@ -111,6 +113,8 @@ jobs:
       - run: pnpm --filter @pronostics/web build
       - name: T-05 build half
         run: pnpm check:canary
+      - name: T-21 no secret (names or this run's values) in the client bundle
+        run: node scripts/check-client-secrets.mjs apps/web/.next/static apps/web/public
       - name: Install Chromium for Playwright
         run: pnpm --filter @pronostics/web exec playwright install --with-deps chromium
       - name: E2E (T-05 served half, offline shell, public reading)
@@ -160,6 +164,11 @@ jobs:
             from public.payments where provider_ref = 'restore_test_tx';
           SQL
           scripts/backup/restore-test.sh
+      - name: T-20 no phone number in clear in stored data and logs
+        run: |
+          psql "$DB_URL" -v ON_ERROR_STOP=1 -q -f scripts/check-no-phone-db.sql
+          docker logs supabase_edge_runtime_pronostics > /tmp/edge.log 2>&1 || true
+          node scripts/check-no-phone.mjs /tmp/web-load.log /tmp/edge.log /tmp/k6-webhook.log
       - name: Web server log on failure
         if: failure()
         run: tail -100 /tmp/web-load.log || true

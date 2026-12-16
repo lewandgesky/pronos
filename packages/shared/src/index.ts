@@ -1,6 +1,6 @@
 export * from './money.ts';
 export * from './plans.ts';
-export * from './env.ts';
+// env.ts is server-only: import it from '@pronostics/shared/env' (T-21, kept out of client bundles).
 export * from './errors.ts';
 export * from './format.ts';
 export * from './api/content.ts';
