@@ -17,6 +17,7 @@ export type AdminCallResult =
 const actionNameSchema = z.enum(Object.keys(ACTIONS) as [ActionName, ...ActionName[]]);
 const READ_ONLY: ReadonlySet<ActionName> = new Set([
   'listSections',
+  'listAllSections',
   'listTips',
   'listTipsToSettle',
   'listNotifications',
@@ -37,6 +38,7 @@ export async function callAdmin(name: string, input: unknown): Promise<AdminCall
       revalidatePath('/notifications');
       revalidatePath('/codes');
       revalidatePath('/payouts');
+      revalidatePath('/sections');
     }
     return { ok: true, data: res.body };
   }

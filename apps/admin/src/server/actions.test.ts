@@ -27,6 +27,16 @@ const tipInput = {
   ],
 };
 
+const SECTION = {
+  tier: 'vip',
+  titleFr: 'Buteurs VIP',
+  titleEn: 'Scorers VIP',
+  icon: 'football',
+  sortOrder: 95,
+  minTotalOdds: null,
+  active: true,
+};
+
 /** A valid input for every action, so authorization is tested on well-formed requests. */
 const VALID_INPUT: Record<ActionName, unknown> = {
   listSections: {},
@@ -41,6 +51,10 @@ const VALID_INPUT: Record<ActionName, unknown> = {
   publishTip: { id: TIP },
   cancelTip: { id: TIP, reason: 'Match postponed' },
   updateTipAnalysis: { id: TIP, analysis: 'New' },
+  listAllSections: {},
+  createSection: { slug: 'Scorers-VIP', ...SECTION },
+  updateSection: { slug: 'special-vip', ...SECTION },
+  deleteSection: { slug: 'scorers-vip' },
   listTipsToSettle: {},
   listNotifications: {},
   createNotification: {
@@ -92,6 +106,10 @@ function fakeDb(role: AdminRole | null): AdminDb {
     publishTip: vi.fn(() => Promise.resolve(7)),
     cancelTip: vi.fn(() => Promise.resolve()),
     updateTipAnalysis: vi.fn(() => Promise.resolve()),
+    listAllSections: vi.fn(() => Promise.resolve([])),
+    createSection: vi.fn((_c, slug: string) => Promise.resolve(slug)),
+    updateSection: vi.fn(() => Promise.resolve()),
+    deleteSection: vi.fn(() => Promise.resolve()),
     listTipsToSettle: vi.fn(() => Promise.resolve([])),
     listNotifications: vi.fn(() => Promise.resolve([])),
     createNotification: vi.fn(() => Promise.resolve(TIP)),
@@ -141,6 +159,10 @@ const EXPECTED_ROLES: Record<ActionName, AdminRole[]> = {
   publishTip: ['super_admin', 'editor'],
   cancelTip: ['super_admin', 'editor'],
   updateTipAnalysis: ['super_admin', 'editor'],
+  listAllSections: ['super_admin'],
+  createSection: ['super_admin'],
+  updateSection: ['super_admin'],
+  deleteSection: ['super_admin'],
   listTipsToSettle: ['super_admin', 'editor'],
   listNotifications: ['super_admin', 'editor'],
   createNotification: ['super_admin', 'editor'],
@@ -424,5 +446,59 @@ describe('notifications (M7)', () => {
       expect((await runNotify(db, input)).status).toBe(400);
     }
     expect(createNotification).not.toHaveBeenCalled();
+  });
+});
+
+describe('sections (§8.3, super_admin)', () => {
+  const runSection = (name: ActionName, db: AdminDb, input: unknown) =>
+    runAction(name, input, { auth: session(), db, ip: null, now: () => NOW });
+
+  it('creates a section with a normalised slug and passes the fields through', async () => {
+    const createSection = vi.fn((_c: unknown, slug: string) => Promise.resolve(slug));
+    const res = await runSection(
+      'createSection',
+      { ...fakeDb('super_admin'), createSection },
+      VALID_INPUT.createSection,
+    );
+    expect(res).toEqual({ status: 200, body: { slug: 'scorers-vip' } });
+    expect(createSection).toHaveBeenCalledWith(expect.anything(), 'scorers-vip', {
+      tier: 'vip',
+      titleFr: 'Buteurs VIP',
+      titleEn: 'Scorers VIP',
+      icon: 'football',
+      sortOrder: 95,
+      minTotalOdds: null,
+      active: true,
+    });
+  });
+
+  it('rejects a bad slug, an empty title, a bad tier or odds of 1 before the database', async () => {
+    const createSection = vi.fn(() => Promise.resolve('x'));
+    const db = { ...fakeDb('super_admin'), createSection };
+    const base = VALID_INPUT.createSection as Record<string, unknown>;
+    for (const input of [
+      { ...base, slug: 'two words' },
+      { ...base, slug: '-dash' },
+      { ...base, titleFr: '  ' },
+      { ...base, tier: 'gold' },
+      { ...base, minTotalOdds: 1 },
+      { ...base, icon: '<svg>' },
+    ]) {
+      expect((await runSection('createSection', db, input)).status).toBe(400);
+    }
+    expect(createSection).not.toHaveBeenCalled();
+  });
+
+  it('maps the safety refusals of the database to 422', async () => {
+    for (const code of ['section_has_tips', 'builtin_section', 'tier_locked', 'slug_taken']) {
+      const deleteSection = vi.fn(() => Promise.reject(new AdminDbError('P0001', code)));
+      const res = await runSection(
+        'deleteSection',
+        { ...fakeDb('super_admin'), deleteSection },
+        VALID_INPUT.deleteSection,
+      );
+      expect(res.status).toBe(422);
+      expect(apiErrorSchema.parse(res.body).error.code).toBe(code);
+    }
   });
 });

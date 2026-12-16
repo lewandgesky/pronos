@@ -36,6 +36,12 @@ import {
   settleLegInputSchema,
   settleLegOutputSchema,
   updateReferralCodeInputSchema,
+  createSectionInputSchema,
+  deleteSectionInputSchema,
+  listAllSectionsOutputSchema,
+  SECTION_ERROR_CODES,
+  slugOutputSchema,
+  updateSectionInputSchema,
 } from '@pronostics/shared';
 import { z } from 'zod';
 import { guard, type AdminModule, type GuardedAdmin } from './guard.ts';
@@ -165,6 +171,40 @@ export const ACTIONS = {
     output: okOutputSchema,
     run: async (db, caller, input) => {
       await db.updateTipAnalysis(caller, input.id, input.analysis);
+      return ok;
+    },
+  }),
+
+  // Sections (§8.3: super_admin) ---------------------------------------------------------------
+  listAllSections: action({
+    module: 'sections',
+    input: emptyInputSchema,
+    output: listAllSectionsOutputSchema,
+    run: async (db, caller) => ({ sections: await db.listAllSections(caller) }),
+  }),
+  createSection: action({
+    module: 'sections',
+    input: createSectionInputSchema,
+    output: slugOutputSchema,
+    run: async (db, caller, { slug, ...input }) => ({
+      slug: await db.createSection(caller, slug, input),
+    }),
+  }),
+  updateSection: action({
+    module: 'sections',
+    input: updateSectionInputSchema,
+    output: okOutputSchema,
+    run: async (db, caller, { slug, ...input }) => {
+      await db.updateSection(caller, slug, input);
+      return ok;
+    },
+  }),
+  deleteSection: action({
+    module: 'sections',
+    input: deleteSectionInputSchema,
+    output: okOutputSchema,
+    run: async (db, caller, input) => {
+      await db.deleteSection(caller, input.slug);
       return ok;
     },
   }),
@@ -308,6 +348,7 @@ const KNOWN_CODES: ReadonlySet<string> = new Set([
   ...REFERRAL_ERROR_CODES,
   ...SETTLE_ERROR_CODES,
   ...NOTIFICATION_ERROR_CODES,
+  ...SECTION_ERROR_CODES,
 ]);
 
 function failure(status: number, code: string): ActionResult {

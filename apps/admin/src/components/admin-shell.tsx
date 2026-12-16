@@ -24,6 +24,9 @@ export function AdminShell({ t, children }: { t: Translate; children: ReactNode 
           <Link className="button button--ghost" href="/notifications">
             {t('nav.notifications')}
           </Link>
+          <Link className="button button--ghost" href="/sections">
+            {t('nav.sections')}
+          </Link>
           <Link className="button button--ghost" href="/codes">
             {t('nav.codes')}
           </Link>
