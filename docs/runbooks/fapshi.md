@@ -40,7 +40,7 @@ officielle (docs.fapshi.com, lue le 2026-12-15). Décisions : `docs/OPEN_QUESTIO
    `SUPABASE_DB_PASSWORD` dans le dépôt). **Depuis un ordinateur** :
 
    ```powershell
-   supabase functions deploy payment-create payment-webhook payment-verify
+   supabase functions deploy payment-create payment-webhook payment-verify reconcile-payments
    ```
 
 6. Tester avec les numéros de test officiels :

@@ -1,0 +1,42 @@
+name: Ops alerts
+
+# §13 / Q-50: every 15 minutes, read the production health check. Any alert fails this job, and
+# GitHub e-mails the repository owner about failed scheduled runs (Settings > Notifications >
+# Actions: "Send notifications for failed workflows only"). Runbook: docs/runbooks/alerts.md.
+# Repository secrets: OPS_HEALTH_URL (https://<app>/api/ops/health) and OPS_HEALTH_SECRET.
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ops-alerts
+  cancel-in-progress: true
+
+jobs:
+  health:
+    name: Production health
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Read /api/ops/health
+        env:
+          OPS_HEALTH_URL: ${{ secrets.OPS_HEALTH_URL }}
+          OPS_HEALTH_SECRET: ${{ secrets.OPS_HEALTH_SECRET }}
+        run: |
+          if [ -z "$OPS_HEALTH_URL" ] || [ -z "$OPS_HEALTH_SECRET" ]; then
+            echo "::notice::Not deployed yet (OPS_HEALTH_URL / OPS_HEALTH_SECRET missing): nothing to watch."
+            exit 0
+          fi
+          code=$(curl -sS -o body.json -w '%{http_code}' --max-time 30 \
+            -H "Authorization: Bearer $OPS_HEALTH_SECRET" "$OPS_HEALTH_URL" || echo 000)
+          echo "HTTP $code"
+          cat body.json 2>/dev/null || true
+          echo
+          if [ "$code" != "200" ]; then
+            echo "::error::Production alert (HTTP $code). See docs/runbooks/alerts.md."
+            exit 1
+          fi

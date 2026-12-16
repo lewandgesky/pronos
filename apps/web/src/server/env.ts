@@ -43,6 +43,8 @@ export const webEnvSchema = z
       .regex(/^(mailto:|https:\/\/)\S+$/)
       .optional(),
     PUSH_DISPATCH_SECRET: secretSchema.optional(),
+    // M8 alerting: guards GET /api/ops/health (read by the GitHub alert job every 15 min).
+    OPS_HEALTH_SECRET: secretSchema.optional(),
     RECOVERY_PROOF: z.enum(['none', 'dev', 'whatsapp']).default('none'),
     WHATSAPP_PHONE_NUMBER_ID: z
       .string()

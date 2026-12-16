@@ -3,7 +3,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(6);
+select plan(8);
 
 select results_eq(
   $$ select schedule, command from cron.job where jobname = 'publish-scheduled' $$,
@@ -39,6 +39,18 @@ select results_eq(
   $$ select schedule from cron.job where jobname = 'push-dispatch' $$,
   $$ values ('* * * * *'::text) $$,
   'M7: push-dispatch runs every minute'
+);
+
+select results_eq(
+  $$ select schedule, command from cron.job where jobname = 'cleanup' $$,
+  $$ values ('0 3 * * 0'::text, 'select public.fn_cleanup()'::text) $$,
+  'M8: cleanup runs every Sunday at 03:00 UTC'
+);
+
+select results_eq(
+  $$ select schedule from cron.job where jobname = 'reconcile-payments' $$,
+  $$ values ('17 * * * *'::text) $$,
+  'M8: reconcile-payments runs every hour'
 );
 
 select * from finish();

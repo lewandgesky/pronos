@@ -51,5 +51,5 @@ jobs:
       - name: Deploy the payment Edge Functions
         if: ${{ inputs.apply }}
         run: >-
-          supabase functions deploy payment-create payment-webhook payment-verify
+          supabase functions deploy payment-create payment-webhook payment-verify reconcile-payments
           --project-ref "$PROJECT_REF" --yes
