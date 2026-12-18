@@ -58,7 +58,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: supabase/setup-cli@v1
         with:
-          version: latest
+          version: 3.6.0
       - name: Start the local stack, applying every migration from zero, then the seed
         run: supabase start
       - name: Replay from zero a second time (db:reset must be reproducible)
@@ -85,7 +85,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - uses: supabase/setup-cli@v1
         with:
-          version: latest
+          version: 3.6.0
       - name: Generate throwaway secrets for this run (never real ones)
         run: |
           WEBHOOK_SECRET=$(openssl rand -hex 32)
