@@ -3,7 +3,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(33);
+select plan(36);
 
 create function pg_temp.phone(p_n int) returns bytea language sql as $$
   select decode(lpad(to_hex(p_n), 64, '0'), 'hex')
@@ -141,6 +141,21 @@ select results_eq(
   $$ select kind, created_by is null, title ->> 'fr' is not null from public.notifications where audience = 'expiring_d0' $$,
   $$ values ('expiry_reminder', true, true) $$,
   'reminders are created by the job, not by an admin');
+
+-- A reminder is only true on its day: an older one waiting in the queue is closed, never sent.
+delete from public.notifications where kind = 'expiry_reminder';
+select public.fn_queue_expiry_reminders(now() - interval '1 day');
+select public.fn_queue_expiry_reminders(now());
+select is((select count(*)::int from public.notifications where kind = 'expiry_reminder' and sent_at is null), 4,
+  'the reminders of yesterday and of today are waiting');
+select is(
+  (select array_agg(audience order by audience) from public.fn_push_claim_due(10)
+    where kind = 'expiry_reminder' and scheduled_at = now()),
+  array['expiring_d0', 'expiring_d2'], 'the reminders of today are claimed');
+select is(
+  (select count(*)::int from public.notifications
+    where kind = 'expiry_reminder' and scheduled_at < now() and delivery ->> 'sent' = '0' and sent_at is not null), 2,
+  'the reminders of yesterday are closed without being sent');
 
 -- New tip notification on publication (checkbox) -------------------------------------------------
 insert into public.tips (id, section_slug, created_by) values
