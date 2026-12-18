@@ -6,6 +6,8 @@ import type {
   AdminReferralCode,
   AdminRole,
   AdminSection,
+  AdminSectionDetail,
+  SectionWrite,
   AdminTip,
   ReferralRates,
   ResultStatus,
@@ -64,6 +66,12 @@ export interface AdminDb {
   publishTip(caller: Caller, id: string, force: boolean): Promise<number>;
   cancelTip(caller: Caller, id: string, reason: string): Promise<void>;
   updateTipAnalysis(caller: Caller, id: string, analysis: string | null): Promise<void>;
+
+  // Sections (§8.3: super_admin). Every section, inactive ones and built-in pages included.
+  listAllSections(caller: Caller): Promise<AdminSectionDetail[]>;
+  createSection(caller: Caller, slug: string, input: SectionWrite): Promise<string>;
+  updateSection(caller: Caller, slug: string, input: SectionWrite): Promise<void>;
+  deleteSection(caller: Caller, slug: string): Promise<void>;
 
   // Results (M6, §7.5).
   /** Published tickets whose result is still pending, oldest kickoff first. */

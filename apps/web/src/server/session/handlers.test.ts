@@ -107,8 +107,12 @@ function recoveryDeps(overrides: Partial<RecoveryDeps> = {}) {
   const verify = vi.fn((_id: string, _codeHash: string, _label: string) =>
     Promise.resolve({ result: 'created' as const, sessionId: SID }),
   );
+  const deferred: Promise<void>[] = [];
   const d: RecoveryDeps = {
     pepper: 'p'.repeat(48),
+    defer: (task) => {
+      deferred.push(task());
+    },
     rateLimit,
     hasSubscription: () => Promise.resolve(true),
     startChallenge,
@@ -117,7 +121,8 @@ function recoveryDeps(overrides: Partial<RecoveryDeps> = {}) {
     randomCode: () => '123456',
     ...overrides,
   };
-  return { d, keys, rateLimit, sendCode, startChallenge, verify };
+  const settle = () => Promise.all(deferred);
+  return { d, keys, rateLimit, sendCode, startChallenge, verify, settle };
 }
 
 describe('POST /api/recover/start (O-05: proof of possession of the number)', () => {
@@ -145,15 +150,24 @@ describe('POST /api/recover/start (O-05: proof of possession of the number)', ()
 
   it('answers the same when the code channel fails (no enumeration), logging without the number', async () => {
     const log = vi.spyOn(process.stderr, 'write').mockImplementation(() => true);
-    const { d } = recoveryDeps({
+    const { d, settle } = recoveryDeps({
       proof: { sendCode: () => Promise.reject(new Error('whatsapp send failed (500)')) },
     });
     const res = await handleRecoverStart(d, { phone: '677123456' }, '198.51.100.7');
+    await settle();
     expect(res.status).toBe(200);
     expect(recoverStartOutputSchema.parse(res.body)).toEqual({ challengeId: CHALLENGE });
     expect(log).toHaveBeenCalledTimes(1);
     expect(JSON.stringify(log.mock.calls)).not.toMatch(/677123456|123456/);
     log.mockRestore();
+  });
+
+  it('answers without waiting for the code to be sent (no timing enumeration, M8)', async () => {
+    const { d } = recoveryDeps({
+      proof: { sendCode: () => new Promise<void>(() => undefined) }, // never settles
+    });
+    const res = await handleRecoverStart(d, { phone: '677123456' }, '198.51.100.7');
+    expect(res.status).toBe(200);
   });
 
   it('limits to 3 per hour per number, keyed by hash only (INV-03)', async () => {

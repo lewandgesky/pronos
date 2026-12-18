@@ -6,6 +6,8 @@ import {
   meOutputSchema,
   type Locale,
   type MeOutput,
+  CSRF_HEADER,
+  CSRF_HEADER_VALUE,
 } from '@pronostics/shared';
 import Link from 'next/link';
 import { useCallback, useEffect, useState } from 'react';
@@ -34,7 +36,10 @@ export function SubscriptionPanel({ locale, messages }: { locale: Locale; messag
   const revoke = async (id: string) => {
     setBusy(true);
     try {
-      await fetch(`/api/me/devices/${encodeURIComponent(id)}/revoke`, { method: 'POST' });
+      await fetch(`/api/me/devices/${encodeURIComponent(id)}/revoke`, {
+        method: 'POST',
+        headers: { [CSRF_HEADER]: CSRF_HEADER_VALUE },
+      });
     } finally {
       setBusy(false);
       await load();
@@ -64,7 +69,7 @@ export function SubscriptionPanel({ locale, messages }: { locale: Locale; messag
             </Link>
           ) : null}
           <h3>{t('settings.devices', { count: me.devices.length })}</h3>
-          <ul className="stack" style={{ listStyle: 'none', padding: 0, margin: 0 }}>
+          <ul className="stack list-bare">
             {me.devices.map((device) => (
               <li key={device.id} className="tip__pick">
                 <span>

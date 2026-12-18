@@ -32,15 +32,22 @@ function createRepository(): ContentRepository {
  */
 function withCache(repo: ContentRepository): ContentRepository {
   return {
-    listActiveSections: unstable_cache(() => repo.listActiveSections(), ['sections'], {
-      revalidate: REVALIDATE_SECONDS,
-      tags: [CONTENT_TAGS.sections],
-    }),
-    getActiveSection: (slug) =>
-      unstable_cache(() => repo.getActiveSection(slug), ['section', slug], {
+    // Keyed by content_version: a section created, edited or hidden in the admin bumps it, so
+    // the hub shows the change at the next request.
+    listActiveSections: async () => {
+      const version = await repo.getContentVersion();
+      return unstable_cache(() => repo.listActiveSections(), ['sections', String(version)], {
         revalidate: REVALIDATE_SECONDS,
         tags: [CONTENT_TAGS.sections],
-      })(),
+      })();
+    },
+    getActiveSection: async (slug) => {
+      const version = await repo.getContentVersion();
+      return unstable_cache(() => repo.getActiveSection(slug), ['section', slug, String(version)], {
+        revalidate: REVALIDATE_SECONDS,
+        tags: [CONTENT_TAGS.sections],
+      })();
+    },
     listActivePlans: unstable_cache(() => repo.listActivePlans(), ['plans'], {
       revalidate: REVALIDATE_SECONDS,
       tags: [CONTENT_TAGS.plans],

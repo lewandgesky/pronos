@@ -1,3 +1,4 @@
+import { after } from 'next/server';
 import { deviceDtoSchema, planCodeSchema, toByteaHex } from '@pronostics/shared';
 import { cookies } from 'next/headers';
 import { z } from 'zod';
@@ -170,6 +171,9 @@ export function getRecoveryDeps(): RecoveryDeps | null {
   if (!db || !env.PHONE_HMAC_PEPPER) return null;
   return {
     pepper: env.PHONE_HMAC_PEPPER,
+    defer: (task) => {
+      after(task);
+    },
     rateLimit: async (key, limit, windowSeconds) =>
       z.boolean().parse(
         await rpc(db, 'rate_limit_hit', {

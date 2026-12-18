@@ -18,16 +18,10 @@ interface BeforeInstallPromptEvent extends Event {
 
 declare global {
   interface Window {
-    /** Set by INSTALL_CAPTURE_SCRIPT if the event fires before React hydrates. */
+    /** Set by public/pwa-capture.js if the event fires before React hydrates. */
     __pwaInstallEvent?: BeforeInstallPromptEvent | undefined;
   }
 }
-
-/**
- * Inline, runs before hydration: Chrome may fire `beforeinstallprompt` very early, before any
- * React effect exists. The event is kept on window and announced with `pwa-install-available`.
- */
-export const INSTALL_CAPTURE_SCRIPT = `window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__pwaInstallEvent=e;window.dispatchEvent(new Event('pwa-install-available'));});`;
 
 export interface InstallLabels {
   title: string;

@@ -303,3 +303,39 @@ a {
     align-items: start;
   }
 }
+
+/* M8: utility classes replacing inline style attributes (strict CSP, no 'unsafe-inline'). */
+.fieldset-bare {
+  border: 0;
+  padding: 0;
+  margin: 0;
+}
+.list-bare {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.align-end {
+  align-self: end;
+}
+.page-title--on-accent {
+  color: var(--color-tab-active-text);
+}
+
+/* Section icons in the admin, same colours as the public hub (Free green, VIP gold, page navy). */
+.section-icon {
+  display: inline-flex;
+  font-size: 1.5rem;
+}
+
+.section-icon--free {
+  color: var(--color-free);
+}
+
+.section-icon--vip {
+  color: var(--color-vip);
+}
+
+.section-icon--page {
+  color: var(--color-page);
+}

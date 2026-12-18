@@ -1,4 +1,4 @@
-import { parseEnv, secretSchema } from '@pronostics/shared';
+import { parseEnv, secretSchema } from '@pronostics/shared/env';
 import { z } from 'zod';
 
 /**

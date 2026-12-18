@@ -9,7 +9,7 @@ import { errorKey, type MessageKey, type Messages } from '../i18n/messages.ts';
 type Kind = ReferralRates['kind'];
 
 /** Calls one admin action, shows the result and refreshes the page on success. */
-function useAdminCall(messages: Messages) {
+export function useAdminCall(messages: Messages) {
   const t = createTranslator(messages);
   const router = useRouter();
   const [pending, startTransition] = useTransition();

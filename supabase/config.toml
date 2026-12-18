@@ -52,3 +52,7 @@ verify_jwt = false
 # Called by the web BFF only (status poll): authenticated by an explicit service-key comparison.
 [functions.payment-verify]
 verify_jwt = false
+
+# Called by pg_cron (pg_net) only, every hour: authenticated by RECONCILE_SECRET (M8).
+[functions.reconcile-payments]
+verify_jwt = false

@@ -12,6 +12,8 @@ import {
   type AdminReferralCode,
   type AdminRole,
   type AdminSection,
+  type AdminSectionDetail,
+  type SectionWrite,
   type AdminTip,
   type ReferralRates,
   type AdminNotification,
@@ -106,6 +108,45 @@ const sectionRowSchema = z
     minTotalOdds: r.min_total_odds,
   }));
 
+const sectionDetailRowSchema = z
+  .object({
+    slug: z.string(),
+    tier: z.enum(['free', 'vip']),
+    kind: z.enum(['tips', 'page']),
+    title_fr: z.string(),
+    title_en: z.string(),
+    icon: z.string(),
+    sort_order: z.number().int(),
+    min_total_odds: numeric.nullable(),
+    active: z.boolean(),
+    tip_count: numeric,
+  })
+  .transform((r): AdminSectionDetail => ({
+    slug: r.slug,
+    tier: r.tier,
+    kind: r.kind,
+    titleFr: r.title_fr,
+    titleEn: r.title_en,
+    icon: r.icon,
+    sortOrder: r.sort_order,
+    minTotalOdds: r.min_total_odds,
+    active: r.active,
+    tipCount: r.tip_count,
+  }));
+
+/** Shape expected by admin_create_section / admin_update_section (snake_case keys). */
+function sectionJson(input: SectionWrite) {
+  return {
+    tier: input.tier,
+    title_fr: input.titleFr,
+    title_en: input.titleEn,
+    icon: input.icon,
+    sort_order: input.sortOrder,
+    min_total_odds: input.minTotalOdds,
+    active: input.active,
+  };
+}
+
 /** Shape expected by fn_tip_insert_legs (snake_case keys). */
 function legsJson(tip: TipInput) {
   return tip.legs.map((l) => ({
@@ -197,6 +238,31 @@ export class SupabaseAdminDb implements AdminDb {
     const { data, error } = await query;
     if (error) throw new AdminDbError(error.code, 'list_tips_failed');
     return z.array(tipRowSchema).parse(data);
+  }
+
+  async listAllSections(c: Caller): Promise<AdminSectionDetail[]> {
+    const data = await this.#rpc('fn_admin_list_sections', { p_actor: c.actor, p_aal: c.aal });
+    return z.array(sectionDetailRowSchema).parse(data);
+  }
+
+  async createSection(c: Caller, slug: string, input: SectionWrite): Promise<string> {
+    const data = await this.#rpc('admin_create_section', {
+      ...callerArgs(c),
+      p_data: { ...sectionJson(input), slug },
+    });
+    return z.string().parse(data);
+  }
+
+  async updateSection(c: Caller, slug: string, input: SectionWrite): Promise<void> {
+    await this.#rpc('admin_update_section', {
+      ...callerArgs(c),
+      p_slug: slug,
+      p_data: sectionJson(input),
+    });
+  }
+
+  async deleteSection(c: Caller, slug: string): Promise<void> {
+    await this.#rpc('admin_delete_section', { ...callerArgs(c), p_slug: slug });
   }
 
   async listTipsToSettle(): Promise<AdminTip[]> {

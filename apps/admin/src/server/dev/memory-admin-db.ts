@@ -6,6 +6,7 @@ import type {
   CreateNotificationInput,
   AdminRole,
   AdminSection,
+  SectionWrite,
   AdminTip,
   ResultStatus,
   SettleLegInput,
@@ -22,6 +23,7 @@ import {
   type ReferralCodeWrite,
 } from '../ports.ts';
 import { MemoryReferralAdmin } from './memory-referral.ts';
+import { MemorySectionsAdmin } from './memory-sections.ts';
 
 /**
  * DEV ONLY (ADMIN_DEV_MODE, refused outside `next dev`): an in-memory stand-in for the admin_*
@@ -63,6 +65,22 @@ export class MemoryAdminDb implements AdminDb {
   readonly #tips = new Map<string, AdminTip & { createdAt: number }>();
   #contentVersion = 0;
   readonly #referral = new MemoryReferralAdmin();
+  readonly #sectionsAdmin = new MemorySectionsAdmin(
+    (slug) => [...this.#tips.values()].filter((t) => t.section === slug).length,
+  );
+
+  listAllSections() {
+    return this.#sectionsAdmin.listAllSections();
+  }
+  createSection(_c: Caller, slug: string, input: SectionWrite) {
+    return this.#sectionsAdmin.createSection(slug, input);
+  }
+  updateSection(_c: Caller, slug: string, input: SectionWrite) {
+    return this.#sectionsAdmin.updateSection(slug, input);
+  }
+  deleteSection(_c: Caller, slug: string) {
+    return this.#sectionsAdmin.deleteSection(slug);
+  }
 
   listReferralCodes(c: Caller) {
     return this.#referral.listReferralCodes(c);

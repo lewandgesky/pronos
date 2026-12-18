@@ -1,0 +1,48 @@
+name: Weekly encrypted backup
+
+# §10 / Q-49: every Monday 02:00 UTC, encrypted export of payments, subscriptions and commissions
+# (plus the referral codes and payouts they point to), kept 90 days as a workflow artifact.
+# Repository secrets: SUPABASE_DB_URL (Supabase > Connect > Session pooler URI, with the database
+# password) and BACKUP_PASSPHRASE (20+ characters, also kept by the owner in a password manager:
+# without it the backups cannot be read). Restore: docs/runbooks/backup-restore.md.
+on:
+  schedule:
+    - cron: '0 2 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backup
+  cancel-in-progress: false
+
+jobs:
+  export:
+    name: Export, encrypt, store
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check the repository secrets
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          if [ -z "$SUPABASE_DB_URL" ] || [ -z "$BACKUP_PASSPHRASE" ]; then
+            echo "::error::missing secret SUPABASE_DB_URL or BACKUP_PASSPHRASE (docs/runbooks/backup-restore.md)"
+            exit 1
+          fi
+      - name: Export and encrypt
+        env:
+          DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          sudo apt-get install -y -qq postgresql-client > /dev/null
+          scripts/backup/export.sh "backup-$(date -u +%Y-%m-%d).tar.gz.gpg"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: backup-${{ github.run_id }}
+          path: backup-*.tar.gz.gpg
+          retention-days: 90
+          if-no-files-found: error

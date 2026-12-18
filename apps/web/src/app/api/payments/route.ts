@@ -2,21 +2,15 @@ import { apiError, REFERRAL_COOKIE } from '@pronostics/shared';
 import { cookies } from 'next/headers';
 import { handleCreatePayment, PAYMENT_HEADERS } from '../../../server/payments/handlers.ts';
 import { clientIp, getPaymentDeps } from '../../../server/payments/index.ts';
-
-const MAX_BODY = 16 * 1024;
+import { MAX_BODY, rejectCrossOrigin } from '../../../server/http.ts';
 
 /**
  * POST /api/payments (§8.1): { phone, plan, promoCode? } -> { orderId, paymentUrl }.
- * Same-origin only (§10 CSRF; the custom header requirement arrives with M8 hardening).
+ * Same origin and custom header only (§10 CSRF).
  */
 export async function POST(request: Request): Promise<Response> {
-  const origin = request.headers.get('origin');
-  if (origin && origin !== new URL(request.url).origin) {
-    return Response.json(apiError('forbidden', 'Forbidden'), {
-      status: 403,
-      headers: PAYMENT_HEADERS,
-    });
-  }
+  const crossOrigin = rejectCrossOrigin(request, PAYMENT_HEADERS);
+  if (crossOrigin) return crossOrigin;
   const deps = getPaymentDeps();
   if (!deps) {
     return Response.json(apiError('payments_unavailable', 'Unavailable'), {

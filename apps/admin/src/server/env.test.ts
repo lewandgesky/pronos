@@ -1,4 +1,4 @@
-import { EnvValidationError, parseEnv } from '@pronostics/shared';
+import { EnvValidationError, parseEnv } from '@pronostics/shared/env';
 import { describe, expect, it } from 'vitest';
 import { adminEnvSchema } from './env.ts';
 

@@ -6,6 +6,8 @@ import {
   formatXaf,
   type Locale,
   type PlanDto,
+  CSRF_HEADER,
+  CSRF_HEADER_VALUE,
 } from '@pronostics/shared';
 import { useState } from 'react';
 import type { Messages } from '../i18n/messages.ts';
@@ -49,7 +51,7 @@ export function PaymentForm({
     try {
       const res = await fetch('/api/payments', {
         method: 'POST',
-        headers: { 'content-type': 'application/json' },
+        headers: { 'content-type': 'application/json', [CSRF_HEADER]: CSRF_HEADER_VALUE },
         body: JSON.stringify({ phone, plan, ...(promo.trim() ? { promoCode: promo.trim() } : {}) }),
       });
       const body: unknown = await res.json();
@@ -72,7 +74,7 @@ export function PaymentForm({
 
   return (
     <form className="stack" onSubmit={(e) => void submit(e)}>
-      <fieldset className="stack" style={{ border: 0, padding: 0, margin: 0 }}>
+      <fieldset className="stack fieldset-bare">
         <legend className="sr-only">{t('package.choose')}</legend>
         {plans.map((p) => {
           const featured = p.code === 'monthly';
