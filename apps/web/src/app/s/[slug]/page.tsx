@@ -5,12 +5,16 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { AppShell } from '../../../components/app-shell.tsx';
 import { PaywallPreview } from '../../../components/paywall-preview.tsx';
+import { PrivacyPolicy } from '../../../components/privacy-policy.tsx';
 import { SectionShell } from '../../../components/section-shell.tsx';
 import { TrackRecordView } from '../../../components/track-record-view.tsx';
 import { getTranslator } from '../../../i18n/server.ts';
 import { getContentRepository } from '../../../server/content/index.ts';
 import { getSectionContent } from '../../../server/content/service.ts';
+import { getWebEnv } from '../../../server/env.ts';
 import { getViewer } from '../../../server/session/index.ts';
+
+const PRIVACY_SLUG = 'privacy-policy';
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -90,7 +94,17 @@ export default async function SectionPage({ params, searchParams }: Props) {
         />
       ) : null}
 
-      {content.kind === 'page' && section.slug !== TRACK_RECORD_SLUG ? (
+      {content.kind === 'page' && section.slug === PRIVACY_SLUG ? (
+        <PrivacyPolicy
+          locale={locale}
+          publisher={getWebEnv().LEGAL_PUBLISHER}
+          contact={getWebEnv().LEGAL_CONTACT}
+        />
+      ) : null}
+
+      {content.kind === 'page' &&
+      section.slug !== TRACK_RECORD_SLUG &&
+      section.slug !== PRIVACY_SLUG ? (
         <div className="panel">
           <p>{t('legal.pending')}</p>
         </div>

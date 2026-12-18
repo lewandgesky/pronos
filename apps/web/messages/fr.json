@@ -37,7 +37,6 @@
   "common.back": "Retour",
   "package.choose": "Choisissez votre offre",
   "package.phone": "Numéro Mobile Money (MTN ou Orange)",
-  "package.phoneHint": "Numéro camerounais, par exemple 6 77 12 34 56.",
   "package.phonePlaceholder": "6XX XX XX XX",
   "package.promo": "Code promo (facultatif)",
   "package.pay": "Payer {price}",

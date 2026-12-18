@@ -68,13 +68,11 @@ test('the language can be switched to English and back', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Réglages' })).toBeVisible();
 });
 
-test('the static privacy page shows the pending notice, no invented legal text', async ({
-  page,
-}) => {
+test('the privacy policy is published (Q-09, text ordered by the owner)', async ({ page }) => {
   await page.goto('/s/privacy-policy');
-  await expect(
-    page.getByText('Ce texte est en cours de rédaction.', { exact: false }),
-  ).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Confidentialité', level: 1 })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 2 })).toHaveCount(10);
+  await expect(page.locator('.legal')).not.toContainText('{'); // no unfilled placeholder
 });
 
 test('an unknown section is a 404', async ({ request }) => {

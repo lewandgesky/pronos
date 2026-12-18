@@ -23,7 +23,7 @@ test('the install sheet offers to install, and "Later" keeps it closed', async (
   expect(
     await page.evaluate(() => (window as unknown as { promptCalls?: number }).promptCalls),
   ).toBe(1);
-  // Refused in the browser dialog: snoozed like "Later".
+  // Refused in the browser dialog: not shown again today.
   await expect(sheet).toBeHidden();
   await page.reload();
   await page.waitForTimeout(5_000);
@@ -40,5 +40,17 @@ test.describe('on iPhone Safari', () => {
     await expect(sheet.getByRole('listitem')).toHaveCount(3);
     await sheet.getByRole('button', { name: 'J’ai compris' }).click();
     await expect(sheet).toBeHidden();
+    // Back the next day, but not after the 4th day.
+    for (const [stored, visible] of [
+      ['1:2020-01-01', true],
+      ['4:2020-01-01', false],
+    ] as const) {
+      await page.evaluate((v) => {
+        localStorage.setItem('pwa-install-shown', v);
+      }, stored);
+      await page.reload();
+      await page.waitForTimeout(5_000);
+      await expect(sheet).toBeVisible({ visible });
+    }
   });
 });

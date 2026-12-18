@@ -3,6 +3,7 @@ import type { Metadata, Viewport } from 'next';
 import { headers } from 'next/headers';
 import Script from 'next/script';
 import type { ReactNode } from 'react';
+import { BackgroundRotator } from '../components/background-rotator.tsx';
 import { InstallPrompt } from '../components/install-prompt.tsx';
 import { OpenInBrowserBanner } from '../components/open-in-browser.tsx';
 import { getTranslator } from '../i18n/server.ts';
@@ -35,6 +36,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
       <body>
         {/* Keeps Chrome's early install event until the install sheet hydrates. */}
         <Script src="/pwa-capture.js" strategy="beforeInteractive" nonce={nonce} />
+        <BackgroundRotator />
         <OpenInBrowserBanner t={t} />
         <SerwistProvider swUrl="/serwist/sw.js">{children}</SerwistProvider>
         <InstallPrompt

@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
-  INSTALL_SNOOZE_MS,
+  INSTALL_MAX_DAYS,
   installMode,
-  parseDismissedAt,
+  localDay,
+  parseShown,
+  recordShown,
   type InstallContext,
 } from './install-prompt-logic.ts';
 
@@ -18,7 +20,7 @@ const TIKTOK_ANDROID = `${ANDROID_CHROME} musical_ly_2023405030 BytedanceWebview
 const ANDROID_WEBVIEW =
   'Mozilla/5.0 (Linux; Android 14; K; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/131.0 Mobile Safari/537.36';
 
-const NOW = 1_800_000_000_000;
+const TODAY = '2026-12-18';
 
 function ctx(overrides: Partial<InstallContext> = {}): InstallContext {
   return {
@@ -27,8 +29,8 @@ function ctx(overrides: Partial<InstallContext> = {}): InstallContext {
     standalone: false,
     pathname: '/',
     canPrompt: true,
-    dismissedAt: null,
-    now: NOW,
+    shown: null,
+    today: TODAY,
     ...overrides,
   };
 }
@@ -59,17 +61,28 @@ describe('installMode', () => {
     expect(installMode(ctx({ pathname: '/pay/return' }))).toBeNull();
   });
 
-  it('comes back only 7 days after "Later"', () => {
-    expect(installMode(ctx({ dismissedAt: NOW - 1_000 }))).toBeNull();
-    expect(installMode(ctx({ dismissedAt: NOW - INSTALL_SNOOZE_MS + 1 }))).toBeNull();
-    expect(installMode(ctx({ dismissedAt: NOW - INSTALL_SNOOZE_MS }))).toBe('native');
+  it('comes back once a day, on 4 days, then stops', () => {
+    let shown: InstallContext['shown'] = null;
+    const days = ['2026-12-18', '2026-12-19', '2026-12-25', '2027-01-02', '2027-01-03'];
+    const results = days.map((today) => {
+      const mode = installMode(ctx({ shown, today }));
+      if (mode) shown = recordShown(shown, today);
+      expect(installMode(ctx({ shown, today }))).toBeNull(); // not twice the same day
+      return mode;
+    });
+    expect(results).toEqual(['native', 'native', 'native', 'native', null]);
+    expect(shown).toEqual({ days: INSTALL_MAX_DAYS, lastDay: '2027-01-02' });
   });
 });
 
-describe('parseDismissedAt', () => {
-  it('reads a stored timestamp and ignores anything else', () => {
-    expect(parseDismissedAt(String(NOW))).toBe(NOW);
-    for (const raw of [null, '', 'abc', '-5', '0', 'Infinity'])
-      expect(parseDismissedAt(raw)).toBeNull();
+describe('stored days', () => {
+  it('reads a stored value and ignores anything else', () => {
+    expect(parseShown('2:2026-12-18')).toEqual({ days: 2, lastDay: TODAY });
+    for (const raw of [null, '', 'abc', '2', '2:', '1800000000000'])
+      expect(parseShown(raw)).toBeNull();
+  });
+
+  it('uses the calendar day of the device', () => {
+    expect(localDay(new Date(2026, 0, 5, 23, 59))).toBe('2026-01-05');
   });
 });

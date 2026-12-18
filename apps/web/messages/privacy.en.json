@@ -1,0 +1,96 @@
+{
+  "updated": "Last updated: 18 December 2026",
+  "intro": [
+    "This page explains which personal data the Favorite Tips app uses, why, for how long, and what your rights are. It is based on Cameroon’s Law No. 2024/017 of 23 December 2024 on personal data protection."
+  ],
+  "sections": [
+    {
+      "title": "1. Who is responsible for your data",
+      "body": ["{publisher}", "{contact}"]
+    },
+    {
+      "title": "2. The data we use",
+      "body": [
+        "You can read the free tips without an account and without telling us who you are. We never ask for your name, your address or your Mobile Money PIN."
+      ],
+      "list": [
+        "Your Mobile Money number, when you pay or recover a subscription. It is passed to the payment service; we then keep only an encrypted fingerprint from which it cannot be read.",
+        "Your payments: chosen plan, amount, date, result and transaction reference.",
+        "Your subscription: start date, end date and referral code, if any.",
+        "Your signed-in devices: type (Android, iPhone…), sign-in date and last use.",
+        "Notifications, if you turn them on: the technical identifier given by your browser.",
+        "Your IP address, used briefly to block abuse."
+      ]
+    },
+    {
+      "title": "3. Why we use it",
+      "list": [
+        "To take your payment and open your VIP access (performance of the contract).",
+        "To let you recover your subscription on another phone (performance of the contract).",
+        "To calculate the commission of the creator whose code you used (performance of the contract).",
+        "To send you notifications (your consent, which you can withdraw at any time in the settings).",
+        "To protect the service against fraud and the sharing of VIP content; that content carries a discreet mark linked to your subscription (legitimate interest)."
+      ],
+      "body": [
+        "We show no targeted advertising, use no advertising trackers and do not sell your data."
+      ]
+    },
+    {
+      "title": "4. Who receives your data",
+      "body": ["Only the providers needed to run the service receive it:"],
+      "list": [
+        "Fapshi and your operator (MTN or Orange), for the payment; they receive your number and the amount.",
+        "Supabase, which hosts our database, and the website host.",
+        "WhatsApp (Meta), only if you ask for a recovery code that way.",
+        "Your browser’s notification service (for example Google or Apple), if you turn notifications on."
+      ],
+      "after": [
+        "Some of these providers may process data outside Cameroon. We may also have to disclose data to an authority where the law requires it."
+      ]
+    },
+    {
+      "title": "5. How long we keep it",
+      "list": [
+        "Signed-out devices: deleted about 30 days after sign-out.",
+        "Technical payment messages: deleted about 90 days after processing.",
+        "IP addresses used against abuse: deleted every week.",
+        "Notifications: the identifier is deleted when you turn them off.",
+        "Payments, subscriptions and commissions: kept for as long as accounting and dispute handling require."
+      ]
+    },
+    {
+      "title": "6. Cookies and storage on your phone",
+      "body": ["We only use items needed for the app to work:"],
+      "list": [
+        "your subscription session (90 days);",
+        "the chosen language (1 year);",
+        "the referral code of the link you opened (30 days);",
+        "small display settings, such as the invitation to install the app."
+      ]
+    },
+    {
+      "title": "7. How we protect it",
+      "body": [
+        "Exchanges are encrypted (HTTPS), numbers are turned into a fingerprint, administration requires two-factor sign-in and every action there is recorded. An encrypted backup of payments and subscriptions is kept for 90 days."
+      ]
+    },
+    {
+      "title": "8. Your rights",
+      "body": [
+        "You can ask to see, correct or delete your data, object to its use or withdraw your consent. Write to us with your payment identifier or from the number concerned, so that we can find your data. Some payment information may have to be kept despite a deletion request. You can also refer the matter to the Cameroonian authority in charge of personal data protection."
+      ]
+    },
+    {
+      "title": "9. Minors",
+      "body": ["The app is for adults only. We do not knowingly collect data about minors."]
+    },
+    {
+      "title": "10. Changes",
+      "body": ["If this policy changes, the new version is published on this page with its date."]
+    }
+  ],
+  "publisher": "The data controller is {name}, publisher of the Favorite Tips app.",
+  "publisherMissing": "The data controller is the publisher of the Favorite Tips app. Their full identity will be stated here before the service opens.",
+  "contact": "For any question or request: {contact}",
+  "contactMissing": "The contact address will be stated here before the service opens."
+}

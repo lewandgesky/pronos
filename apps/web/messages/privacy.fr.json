@@ -1,0 +1,100 @@
+{
+  "updated": "Dernière mise à jour : 18 décembre 2026",
+  "intro": [
+    "Cette page explique quelles données personnelles l’application Favorite Tips utilise, pourquoi, combien de temps, et quels sont vos droits. Elle s’appuie sur la loi camerounaise n° 2024/017 du 23 décembre 2024 relative à la protection des données à caractère personnel."
+  ],
+  "sections": [
+    {
+      "title": "1. Qui est responsable de vos données",
+      "body": ["{publisher}", "{contact}"]
+    },
+    {
+      "title": "2. Les données que nous utilisons",
+      "body": [
+        "Vous pouvez lire les pronostics gratuits sans compte et sans donner votre identité. Nous ne vous demandons jamais votre nom, votre adresse ni votre code secret Mobile Money."
+      ],
+      "list": [
+        "Votre numéro Mobile Money, quand vous payez ou récupérez un abonnement. Il est transmis au service de paiement, puis nous n’en gardons qu’une empreinte chiffrée qui ne permet pas de le lire.",
+        "Vos paiements : offre choisie, montant, date, résultat et référence de la transaction.",
+        "Votre abonnement : date de début, date de fin et code de parrainage éventuel.",
+        "Vos appareils connectés : type d’appareil (Android, iPhone…), date de connexion et dernière utilisation.",
+        "Les notifications, si vous les activez : l’identifiant technique fourni par votre navigateur.",
+        "Votre adresse IP, utilisée brièvement pour bloquer les abus."
+      ]
+    },
+    {
+      "title": "3. Pourquoi nous les utilisons",
+      "list": [
+        "Encaisser votre paiement et ouvrir votre accès VIP (exécution du contrat).",
+        "Vous permettre de retrouver votre abonnement sur un autre téléphone (exécution du contrat).",
+        "Calculer la commission du créateur dont vous avez utilisé le code (exécution du contrat).",
+        "Vous envoyer des notifications (votre consentement, que vous pouvez retirer à tout moment dans les réglages).",
+        "Protéger le service contre la fraude et le partage des contenus VIP ; ces contenus portent une marque discrète liée à votre abonnement (intérêt légitime)."
+      ],
+      "body": [
+        "Nous n’affichons pas de publicité ciblée, nous n’utilisons pas d’outil de suivi publicitaire et nous ne vendons pas vos données."
+      ]
+    },
+    {
+      "title": "4. Qui reçoit vos données",
+      "body": ["Seuls les prestataires nécessaires au service les reçoivent :"],
+      "list": [
+        "Fapshi et votre opérateur (MTN ou Orange), pour le paiement ; ils reçoivent votre numéro et le montant.",
+        "Supabase, qui héberge notre base de données, et l’hébergeur du site.",
+        "WhatsApp (Meta), seulement si vous demandez un code de récupération par ce moyen.",
+        "Le service de notifications de votre navigateur (par exemple Google ou Apple), si vous activez les notifications."
+      ],
+      "after": [
+        "Certains de ces prestataires peuvent traiter les données hors du Cameroun. Nous pouvons aussi devoir communiquer des données à une autorité lorsque la loi l’exige."
+      ]
+    },
+    {
+      "title": "5. Combien de temps nous les gardons",
+      "list": [
+        "Appareils déconnectés : supprimés environ 30 jours après la déconnexion.",
+        "Messages techniques de paiement : supprimés environ 90 jours après leur traitement.",
+        "Adresses IP utilisées contre les abus : supprimées chaque semaine.",
+        "Notifications : l’identifiant est supprimé quand vous les désactivez.",
+        "Paiements, abonnements et commissions : gardés aussi longtemps que l’exigent la comptabilité et la gestion des litiges."
+      ]
+    },
+    {
+      "title": "6. Cookies et mémoire de votre téléphone",
+      "body": ["Nous utilisons uniquement des éléments nécessaires au fonctionnement :"],
+      "list": [
+        "la session de votre abonnement (90 jours) ;",
+        "la langue choisie (1 an) ;",
+        "le code de parrainage du lien que vous avez ouvert (30 jours) ;",
+        "de petits réglages d’affichage, comme l’invitation à installer l’application."
+      ]
+    },
+    {
+      "title": "7. Comment nous les protégeons",
+      "body": [
+        "Les échanges sont chiffrés (HTTPS), les numéros sont transformés en empreinte, l’accès à l’administration exige une double authentification et chaque action y est enregistrée. Une sauvegarde chiffrée des paiements et des abonnements est conservée 90 jours."
+      ]
+    },
+    {
+      "title": "8. Vos droits",
+      "body": [
+        "Vous pouvez demander à consulter, corriger ou supprimer vos données, vous opposer à leur utilisation ou retirer votre consentement. Écrivez-nous avec l’identifiant de votre paiement ou depuis le numéro concerné, pour que nous puissions retrouver vos données. Certaines informations de paiement peuvent devoir être conservées malgré une demande de suppression. Vous pouvez aussi saisir l’autorité camerounaise chargée de la protection des données personnelles."
+      ]
+    },
+    {
+      "title": "9. Personnes mineures",
+      "body": [
+        "L’application est réservée aux personnes majeures. Nous ne collectons pas volontairement de données concernant des mineurs."
+      ]
+    },
+    {
+      "title": "10. Modifications",
+      "body": [
+        "Si cette politique change, la nouvelle version est publiée sur cette page avec sa date."
+      ]
+    }
+  ],
+  "publisher": "Le responsable du traitement est {name}, éditeur de l’application Favorite Tips.",
+  "publisherMissing": "Le responsable du traitement est l’éditeur de l’application Favorite Tips. Son identité complète sera indiquée ici avant l’ouverture du service.",
+  "contact": "Pour toute question ou demande : {contact}",
+  "contactMissing": "L’adresse de contact sera indiquée ici avant l’ouverture du service."
+}
