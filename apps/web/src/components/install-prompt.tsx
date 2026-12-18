@@ -1,13 +1,17 @@
 'use client';
 
 import { usePathname } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   INSTALL_DELAY_MS,
-  INSTALL_DISMISS_KEY,
+  INSTALL_KEY,
+  INSTALL_MAX_DAYS,
   installMode,
-  parseDismissedAt,
+  localDay,
+  parseShown,
+  recordShown,
   type InstallMode,
+  type InstallShown,
 } from './install-prompt-logic.ts';
 
 /** Chromium's install event (not in the DOM typings). */
@@ -41,11 +45,19 @@ function standalone(): boolean {
   );
 }
 
-function readDismissedAt(): number | null {
+function readShown(): InstallShown | null {
   try {
-    return parseDismissedAt(localStorage.getItem(INSTALL_DISMISS_KEY));
+    return parseShown(localStorage.getItem(INSTALL_KEY));
   } catch {
     return null; // storage blocked (private mode): ask at most once per page load
+  }
+}
+
+function writeShown(shown: InstallShown): void {
+  try {
+    localStorage.setItem(INSTALL_KEY, `${String(shown.days)}:${shown.lastDay}`);
+  } catch {
+    // storage blocked: the sheet simply closes for this page load
   }
 }
 
@@ -53,6 +65,10 @@ function readDismissedAt(): number | null {
 export function InstallPrompt({ labels }: { labels: InstallLabels }) {
   const pathname = usePathname();
   const [mode, setMode] = useState<InstallMode | null>(null);
+  /** On screen and not answered yet: it stays open when the visitor changes page. */
+  const open = useRef(false);
+  /** Answered during this page load (covers blocked storage). */
+  const answered = useRef(false);
 
   useEffect(() => {
     let timer: number | undefined;
@@ -63,19 +79,25 @@ export function InstallPrompt({ labels }: { labels: InstallLabels }) {
         standalone: standalone(),
         pathname,
         canPrompt: window.__pwaInstallEvent !== undefined,
-        dismissedAt: readDismissedAt(),
-        now: Date.now(),
+        shown: open.current ? null : readShown(),
+        today: localDay(new Date()),
       });
       window.clearTimeout(timer);
-      if (next === null) setMode(null);
+      if (next === null || answered.current) setMode(null);
+      else if (open.current) setMode(next);
       else {
         timer = window.setTimeout(() => {
+          open.current = true;
+          writeShown(recordShown(readShown(), localDay(new Date())));
           setMode(next);
         }, INSTALL_DELAY_MS);
       }
     };
     const installed = () => {
       window.__pwaInstallEvent = undefined;
+      open.current = false;
+      answered.current = true;
+      writeShown({ days: INSTALL_MAX_DAYS, lastDay: localDay(new Date()) }); // never again
       setMode(null);
     };
     evaluate();
@@ -90,12 +112,9 @@ export function InstallPrompt({ labels }: { labels: InstallLabels }) {
 
   if (mode === null) return null;
 
-  const later = () => {
-    try {
-      localStorage.setItem(INSTALL_DISMISS_KEY, String(Date.now()));
-    } catch {
-      // storage blocked: the sheet simply closes for this page load
-    }
+  const close = () => {
+    open.current = false;
+    answered.current = true;
     setMode(null);
   };
 
@@ -103,10 +122,9 @@ export function InstallPrompt({ labels }: { labels: InstallLabels }) {
     const event = window.__pwaInstallEvent;
     if (!event) return;
     await event.prompt();
-    const { outcome } = await event.userChoice;
+    await event.userChoice;
     window.__pwaInstallEvent = undefined; // an install event can be used only once
-    if (outcome === 'dismissed') later();
-    else setMode(null);
+    close(); // refused: the sheet comes back tomorrow; accepted: `appinstalled` ends it
   };
 
   return (
@@ -137,12 +155,12 @@ export function InstallPrompt({ labels }: { labels: InstallLabels }) {
               <button type="button" className="button" onClick={() => void install()}>
                 {labels.install}
               </button>
-              <button type="button" className="button button--ghost" onClick={later}>
+              <button type="button" className="button button--ghost" onClick={close}>
                 {labels.later}
               </button>
             </>
           ) : (
-            <button type="button" className="button button--ghost" onClick={later}>
+            <button type="button" className="button button--ghost" onClick={close}>
               {labels.iosDone}
             </button>
           )}

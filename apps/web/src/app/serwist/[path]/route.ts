@@ -9,6 +9,8 @@ const revision =
 export const { dynamic, dynamicParams, revalidate, generateStaticParams, GET } = createSerwistRoute(
   {
     additionalPrecacheEntries: [{ url: '/~offline', revision }],
+    // Background pictures are fetched when first shown, never all at once at install (data plans).
+    globIgnores: ['**/node_modules/**/*', 'public/backgrounds/**'],
     swSrc: 'src/app/sw.ts',
     useNativeEsbuild: true,
   },

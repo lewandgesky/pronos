@@ -47,6 +47,14 @@ const serwist = new Serwist({
       }),
     },
     {
+      // Background pictures: downloaded once each, when first shown (never precached).
+      matcher: ({ url, sameOrigin }) => sameOrigin && url.pathname.startsWith('/backgrounds/'),
+      handler: new CacheFirst({
+        cacheName: 'backgrounds',
+        plugins: [new ExpirationPlugin({ maxEntries: 20, maxAgeSeconds: 60 * 60 * 24 * 30 })],
+      }),
+    },
+    {
       matcher: ({ url, sameOrigin }) =>
         sameOrigin &&
         (url.pathname.startsWith('/icons/') || url.pathname === '/manifest.webmanifest'),

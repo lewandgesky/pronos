@@ -46,10 +46,8 @@
   --color-section-bar: #1f1f1f;
   --color-section-bar-text: #f2b100;
 
-  /* Pitch background (CSS gradient instead of a photo, §2: limited data plans) */
-  --pitch-stands: #2b3a2c;
-  --pitch-grass-light: #5c9a3a;
-  --pitch-grass-dark: #4b8530;
+  /* Behind the pages until the background picture is loaded (Q-54) */
+  --color-backdrop: #16241a;
 
   /* Geometry */
   --radius-card: 10px; /* card corners (~14 px on the capture) */

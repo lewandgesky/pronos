@@ -45,6 +45,9 @@ export const webEnvSchema = z
     PUSH_DISPATCH_SECRET: secretSchema.optional(),
     // M8 alerting: guards GET /api/ops/health (read by the GitHub alert job every 15 min).
     OPS_HEALTH_SECRET: secretSchema.optional(),
+    // Shown in the privacy policy (Q-09): name of the publisher, and e-mail or WhatsApp number.
+    LEGAL_PUBLISHER: z.string().trim().min(2).max(120).optional(),
+    LEGAL_CONTACT: z.string().trim().min(5).max(120).optional(),
     RECOVERY_PROOF: z.enum(['none', 'dev', 'whatsapp']).default('none'),
     WHATSAPP_PHONE_NUMBER_ID: z
       .string()

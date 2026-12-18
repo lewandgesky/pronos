@@ -114,12 +114,8 @@ export function PaymentForm({
             }}
             required
             maxLength={30}
-            aria-describedby="phone-hint"
           />
         </label>
-        <p id="phone-hint" className="tip__meta">
-          {t('package.phoneHint')}
-        </p>
         <label className="field">
           {t('package.promo')}
           <input

@@ -22,7 +22,7 @@ export const config = {
   matcher: [
     {
       source:
-        '/((?!api/|_next/static|_next/image|serwist/|icons/|favicon.ico|manifest.webmanifest|pwa-capture.js).*)',
+        '/((?!api/|_next/static|_next/image|serwist/|icons/|backgrounds/|favicon.ico|manifest.webmanifest|pwa-capture.js).*)',
       missing: [
         { type: 'header', key: 'next-router-prefetch' },
         { type: 'header', key: 'purpose', value: 'prefetch' },

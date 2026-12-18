@@ -16,15 +16,30 @@ body {
   min-height: 100dvh;
   font-family: var(--font-family);
   color: var(--color-text);
-  /* Pitch background: stands at the top, mowed grass stripes below (no photo, §2). */
-  background:
-    linear-gradient(to bottom, var(--pitch-stands) 0, transparent 38%),
-    repeating-linear-gradient(
-      to bottom,
-      var(--pitch-grass-light) 0 56px,
-      var(--pitch-grass-dark) 56px 112px
-    );
-  background-attachment: fixed;
+  /* Seen until the rotating picture is loaded (background-rotator.tsx, Q-54). */
+  background: var(--color-backdrop);
+}
+
+.app-background {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  animation: background-in 0.6s ease-out;
+}
+
+@keyframes background-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-background {
+    animation: none;
+  }
 }
 
 a {
@@ -703,4 +718,22 @@ a {
   list-style: none;
   padding: 0;
   margin: 0;
+}
+
+/* Legal text ----------------------------------------------------------------------------------- */
+.legal {
+  line-height: 1.5;
+}
+
+.legal h2 {
+  margin: 20px 0 8px;
+  font-size: 1.05rem;
+}
+
+.legal ul {
+  padding-left: 20px;
+}
+
+.legal li {
+  margin-bottom: 6px;
 }
