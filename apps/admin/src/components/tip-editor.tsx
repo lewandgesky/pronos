@@ -34,7 +34,6 @@ export interface LegForm {
 export interface EditorInitial {
   id: string | null;
   section: string;
-  confidence: number | null;
   analysis: string;
   legs: LegForm[];
 }
@@ -52,10 +51,10 @@ interface Props {
 
 const MARKETS = marketSchema.options;
 
-function toInput(section: string, confidence: number | null, analysis: string, legs: LegForm[]) {
+function toInput(section: string, analysis: string, legs: LegForm[]) {
   return tipInputSchema.safeParse({
     section,
-    confidence,
+    confidence: null, // no longer entered nor shown (Q-53); the column stays for past tips
     analysis: analysis.trim() || null,
     legs: legs.map((l) => ({
       sport: l.sport,
@@ -83,7 +82,6 @@ export function TipEditor({
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [section, setSection] = useState(initial.section);
-  const [confidence, setConfidence] = useState<number | null>(initial.confidence);
   const [analysis, setAnalysis] = useState(initial.analysis);
   const [legs, setLegs] = useState<LegForm[]>(initial.legs);
   const [publishAt, setPublishAt] = useState(defaultPublishAt);
@@ -107,10 +105,7 @@ export function TipEditor({
     setLegs((current) => current.map((leg, i) => (i === index ? { ...leg, ...patch } : leg)));
   };
 
-  const parsed = useMemo(
-    () => toInput(section, confidence, analysis, legs),
-    [section, confidence, analysis, legs],
-  );
+  const parsed = useMemo(() => toInput(section, analysis, legs), [section, analysis, legs]);
   const preview = parsed.success ? toPreview(parsed.data) : null;
   const odds = legs.map((l) => Number(l.odds.replace(',', '.'))).filter((o) => o > 1);
   const total = odds.length === legs.length && odds.length > 0 ? totalOdds(odds) : null;
@@ -174,22 +169,6 @@ export function TipEditor({
               {sections.map((s) => (
                 <option key={s.slug} value={s.slug}>
                   {s.title[locale]}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="field">
-            {t('editor.confidence')}
-            <select
-              value={confidence ?? ''}
-              onChange={(e) => {
-                setConfidence(e.target.value ? Number(e.target.value) : null);
-              }}
-            >
-              <option value="">{t('editor.none')}</option>
-              {[1, 2, 3, 4, 5].map((n) => (
-                <option key={n} value={n}>
-                  {n}
                 </option>
               ))}
             </select>

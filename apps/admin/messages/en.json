@@ -50,8 +50,6 @@
   "editor.newTitle": "New tip",
   "editor.editTitle": "Edit tip",
   "editor.section": "Section",
-  "editor.confidence": "Confidence (1 to 5)",
-  "editor.none": "—",
   "editor.analysis": "Analysis (optional)",
   "editor.legs": "Matches",
   "editor.leg": "Match {n}",

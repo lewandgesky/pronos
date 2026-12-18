@@ -50,8 +50,6 @@
   "editor.newTitle": "Nouveau pronostic",
   "editor.editTitle": "Modifier le pronostic",
   "editor.section": "Section",
-  "editor.confidence": "Confiance (1 à 5)",
-  "editor.none": "—",
   "editor.analysis": "Analyse (facultative)",
   "editor.legs": "Matchs",
   "editor.leg": "Match {n}",

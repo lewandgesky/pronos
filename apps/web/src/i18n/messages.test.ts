@@ -22,7 +22,7 @@ describe('messages (ADR-10)', () => {
   });
 
   it('interpolates variables', () => {
-    expect(translator('fr')('tips.confidence', { value: 4 })).toBe('Confiance : 4/5');
+    expect(translator('fr')('tips.match', { home: 'A', away: 'B' })).toBe('A – B');
     expect(translator('en')('tips.match', { home: 'A', away: 'B' })).toBe('A – B');
   });
 
