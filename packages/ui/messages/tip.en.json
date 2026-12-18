@@ -2,7 +2,6 @@
   "tips.totalOdds": "Total odds",
   "tips.odds": "Odds",
   "tips.pickLabel": "{market}:",
-  "tips.confidence": "Confidence: {value}/5",
   "tips.match": "{home} – {away}",
   "tips.score": "Score: {score}",
   "result.pending": "Pending",

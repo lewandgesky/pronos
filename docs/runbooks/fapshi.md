@@ -71,3 +71,9 @@ créateurs (pourcentages). Les forfaits des ambassadeurs ne changent pas.
   Fapshi indisponible. Vérifier les secrets (`supabase secrets list`, noms seulement).
 - **Rotation de la clé** : générer une nouvelle clé sur le tableau de bord (l'ancienne est révoquée
   aussitôt), puis `supabase secrets set FAPSHI_API_KEY=…`.
+
+## « IPv6 is not supported on your current network » pendant Deploy Supabase
+
+GitHub joint la base par le pooler IPv4, dont l'adresse est lue avec `SUPABASE_ACCESS_TOKEN`. Un
+jeton à droits limités doit avoir « Database pooling config : Read » et, pour déployer les fonctions,
+« Edge Functions : Write ». Recréer le jeton avec ces droits, puis remplacer le secret GitHub.

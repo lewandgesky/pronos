@@ -12,7 +12,6 @@ export function newTipInitial(section: string, kickoffLocal: string): EditorInit
   return {
     id: null,
     section,
-    confidence: null,
     analysis: '',
     legs: [
       {
@@ -33,7 +32,6 @@ export function editInitial(tip: AdminTip): EditorInitial {
   return {
     id: tip.id,
     section: tip.section,
-    confidence: tip.confidence,
     analysis: tip.analysis ?? '',
     legs: tip.legs.map((l) => ({
       sport: l.sport,

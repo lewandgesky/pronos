@@ -2,7 +2,6 @@
   "tips.totalOdds": "Cote totale",
   "tips.odds": "Cote",
   "tips.pickLabel": "{market} :",
-  "tips.confidence": "Confiance : {value}/5",
   "tips.match": "{home} – {away}",
   "tips.score": "Score : {score}",
   "result.pending": "En attente",

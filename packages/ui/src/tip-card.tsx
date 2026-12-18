@@ -66,21 +66,20 @@ export function TipCard({
   watermark?: string;
 }) {
   const accumulator = tip.legs.length > 1;
-  // Analysis and confidence sit inside the match card of a single tip; an accumulator gathers
-  // them with its total odds and ticket result in one box under its matches.
+  // The analysis sits inside the match card of a single tip; an accumulator gathers it with its
+  // total odds and ticket result in one box under its matches. Confidence is not shown (Q-53).
   const extra =
-    tip.analysis || tip.confidence || accumulator ? (
+    tip.analysis || accumulator ? (
       <div className={accumulator ? 'ticket__footer' : 'match__extra'}>
         {tip.analysis ? <p className="ticket__analysis">{tip.analysis}</p> : null}
-        <div className="ticket__facts">
-          {accumulator ? (
+        {accumulator ? (
+          <div className="ticket__facts">
             <span>
               {t('tips.totalOdds')} <strong>{formatOdds(tip.totalOdds, locale)}</strong>
             </span>
-          ) : null}
-          {tip.confidence ? <span>{t('tips.confidence', { value: tip.confidence })}</span> : null}
-          {accumulator ? <ResultBadge result={tip.result} t={t} /> : null}
-        </div>
+            <ResultBadge result={tip.result} t={t} />
+          </div>
+        ) : null}
       </div>
     ) : null;
   return (
